@@ -1,7 +1,7 @@
 schema_version: 1
 id: gsheets_live_demo
 name: Google Sheets 3,000-Row Stress Certification (Overwrite + Resize + Gzip + Append + Range Patch)
-version: 1.0.0
+version: 1.0.1
 author: DATANOSCO
 author_handle: stephaneheckel
 license: MIT
