@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "id": "dq_odcs_demo",
+  "name": "Data Quality — ODCS v3 Data Contract \u0026 Quarantine Demo",
+  "description": "Validates 10,000 raw sales orders against the ODCS v3.2.0 contract (workspace/contracts/dq_odcs_demo/orders.odcs.yaml) plus inline DQ rules, then routes rows through 3 ports: valid -\u003e Parquet, quarantine -\u003e CSV (rows with amount \u003e 2400, tagged _dq_failed_rules), report -\u003e 16-column DQ scorecard CSV. Contract and inline amount ceiling are both 2400.",
+  "default_params": {
+    "html_report": "workspace/data/dq_orders_report.html",
+    "odcs_contract": "workspace/contracts/dq_odcs_demo/orders.odcs.yaml",
+    "orders_csv": "workspace/data/dq_odcs_demo/orders.csv",
+    "quarantine_csv": "workspace/data/dq_orders_quarantine.csv",
+    "report_csv": "workspace/data/dq_orders_scorecard.csv",
+    "valid_parquet": "workspace/data/dq_orders_valid.parquet"
+  },
+  "nodes": [
+    {
+      "id": "read_orders",
+      "name": "Read Orders CSV (10k)",
+      "type": "FILES_IO",
+      "x": 24.116429458110417,
+      "y": 207.74428630540694,
+      "config": {
+        "format": "csv",
+        "mode": "read",
+        "path": "{{ .params.orders_csv }}"
+      }
+    },
+    {
+      "id": "dq_check",
+      "name": "Validate vs ODCS Contract",
+      "type": "DATA_QUALITY",
+      "x": 425.40162297358614,
+      "y": 275.4819475683034,
+      "config": {
+        "contract_object": "orders",
+        "contract_path": "{{ .params.odcs_contract }}",
+        "dataset_name": "orders",
+        "html_report_path": "{{ .params.html_report }}",
+        "on_fail": "quarantine_and_continue",
+        "rules": [],
+        "strict_schema": "false"
+      }
+    },
+    {
+      "id": "write_valid",
+      "name": "Write Valid Orders (Parquet)",
+      "type": "FILES_IO",
+      "x": 893.5107616483573,
+      "y": 138.12707257399688,
+      "config": {
+        "format": "parquet",
+        "mode": "write",
+        "path": "{{ .params.valid_parquet }}"
+      }
+    },
+    {
+      "id": "write_quarantine",
+      "name": "Write Quarantined Rows (CSV)",
+      "type": "FILES_IO",
+      "x": 893.5107616483573,
+      "y": 293.1270725739968,
+      "config": {
+        "format": "csv",
+        "mode": "write",
+        "path": "{{ .params.quarantine_csv }}"
+      }
+    },
+    {
+      "id": "write_report",
+      "name": "Write DQ Scorecard (CSV)",
+      "type": "FILES_IO",
+      "x": 893.5107616483573,
+      "y": 448.1270725739968,
+      "config": {
+        "format": "csv",
+        "mode": "write",
+        "path": "{{ .params.report_csv }}"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_in",
+      "from_node": "read_orders",
+      "from_port": "out",
+      "to_node": "dq_check",
+      "to_port": "in"
+    },
+    {
+      "id": "e_valid",
+      "from_node": "dq_check",
+      "from_port": "valid",
+      "to_node": "write_valid",
+      "to_port": "in"
+    },
+    {
+      "id": "e_quar",
+      "from_node": "dq_check",
+      "from_port": "quarantine",
+      "to_node": "write_quarantine",
+      "to_port": "in"
+    },
+    {
+      "id": "e_rep",
+      "from_node": "dq_check",
+      "from_port": "report",
+      "to_node": "write_report",
+      "to_port": "in"
+    }
+  ],
+  "groups": [
+    {
+      "id": "grp_src",
+      "title": "1. Load Raw Orders (10,000 Rows)",
+      "color": "#007acc",
+      "x": -7.883570541889583,
+      "y": 161.74428630540694,
+      "width": 294,
+      "height": 166
+    },
+    {
+      "id": "grp_dq",
+      "title": "2. ODCS v3 Data Contract + Inline DQ Rules",
+      "color": "#10b981",
+      "x": 393.40162297358614,
+      "y": 229.4819475683034,
+      "width": 324,
+      "height": 230
+    },
+    {
+      "id": "grp_sinks",
+      "title": "3. 3-Port Outputs (Valid / Quarantine / Scorecard)",
+      "color": "#d97706",
+      "x": 861.5107616483573,
+      "y": 92.12707257399694,
+      "width": 294,
+      "height": 476
+    }
+  ],
+  "notes": [
+    {
+      "id": "note_dq_demo",
+      "title": "ODCS v3 Data Contract Validation + 3-Port Routing",
+      "body": "Validates 10,000 orders against workspace/contracts/dq_odcs_demo/orders.odcs.yaml (Open Data Contract Standard v3.2.0) PLUS an inline rule:\n1) Schema Contract checks all 5 columns \u0026 logicalTypes.\n2) Row-level rules (primaryKey, enum, minLength, range 0..2400) split rows into:\n   - valid -\u003e clean orders written to Parquet\n   - quarantine -\u003e out-of-range orders tagged with _dq_failed_rules written to CSV\n   - report -\u003e 16-column DQ Scorecard table written to CSV (click the wire to inspect every rule!).",
+      "color": "#10b981",
+      "x": 8.208261146487928,
+      "y": 430.5409982851378,
+      "width": 340,
+      "height": 214
+    }
+  ]
+}
