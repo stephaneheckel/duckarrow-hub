@@ -1,0 +1,3 @@
+zone_id,zone_name,zone_type,surcharge_cad,polygon_wkt
+Z-MTL-CORE,Downtown Montreal Congestion Core,CONGESTION,4.50,"POLYGON((-73.600 45.485, -73.545 45.485, -73.545 45.520, -73.600 45.520, -73.600 45.485))"
+Z-QC-OLD,Old Quebec Heritage Restricted Zone,RESTRICTED_ACCESS,3.50,"POLYGON((-71.225 46.805, -71.195 46.805, -71.195 46.822, -71.225 46.822, -71.225 46.805))"
