@@ -1,0 +1,65 @@
+apiVersion: v3.2.0
+kind: DataContract
+id: urn:datacontract:sales:orders
+name: orders_contract
+version: 1.0.0
+status: active
+description:
+  purpose: Demo ODCS v3.2.0 Data Contract for validating 10,000 sales orders in DuckArrow Data Studio.
+
+schema:
+  - name: orders
+    physicalType: table
+    physicalName: orders
+    description: Customer sales orders
+    properties:
+      - name: order_id
+        logicalType: integer
+        primaryKey: true
+        required: true
+      - name: customer
+        logicalType: string
+        required: true
+        logicalTypeOptions:
+          minLength: 2
+      - name: region
+        logicalType: string
+        required: true
+        enum:
+          - value: eu-central
+            label: Europe Central
+          - value: eu-west
+            label: Europe West
+          - value: us-east
+            label: US East
+          - value: us-west
+            label: US West
+          - value: ap-northeast
+            label: Asia-Pacific Northeast
+          - value: ap-south
+            label: Asia-Pacific South
+      - name: amount
+        logicalType: number
+        required: true
+        logicalTypeOptions:
+          minimum: 0
+          maximum: 2400
+        quality:
+          - type: sql
+            description: "Average order amount within expected corridor"
+            query: SELECT AVG(amount) FROM orders
+            mustBeBetween: [200, 2000]
+      - name: status
+        logicalType: string
+        required: true
+        enum:
+          - value: completed
+          - value: pending
+          - value: refunded
+          - value: shipped
+    quality:
+      - type: library
+        description: "Orders dataset must have at least 1,000 rows"
+        metric: rowCount
+        mustBeGreaterOrEqualTo: 1000
+        severity: error
