@@ -99,6 +99,7 @@ type HubIndexEntry struct {
 	Name                   string   `json:"name"`
 	Version                string   `json:"version"`
 	Author                 string   `json:"author"`
+	AuthorHandle           string   `json:"author_handle,omitempty"`
 	TrustTier              string   `json:"trust_tier"` // official | verified_partner | community
 	License                string   `json:"license,omitempty"`
 	Category               string   `json:"category"`
@@ -292,6 +293,7 @@ func cmdBuild(args []string) {
 			Name:                   manifest.Name,
 			Version:                manifest.Version,
 			Author:                 manifest.Author,
+			AuthorHandle:           manifest.AuthorHandle,
 			TrustTier:              trustTier,
 			License:                manifest.License,
 			Category:               manifest.Category,

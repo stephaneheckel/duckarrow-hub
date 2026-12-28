@@ -311,7 +311,7 @@
               <div class="tags">${(p.tags || []).slice(0, 5).map((t) => `<span class="tag">#${escapeHtml(t)}</span>`).join("")}</div>
             </div>
             <div class="card-footer">
-              <span>${escapeHtml(p.author)} · v${escapeHtml(p.version)}</span>
+              <span>${escapeHtml(p.author)}${p.author_handle ? ` (@${escapeHtml(p.author_handle)})` : ""} · v${escapeHtml(p.version)}</span>
               <span>${formatBytes(p.size_bytes)}</span>
             </div>
           </article>
@@ -326,7 +326,8 @@
     async function openModal(p) {
       if (!p) return;
       $("mTitle").textContent = p.name;
-      $("mMeta").textContent = `${p.author} · v${p.version} · ${p.category} · ${formatBytes(p.size_bytes)} · SHA-256 ${p.sha256.slice(0, 12)}…`;
+      const authorLabel = p.author_handle ? `${p.author} (@${p.author_handle})` : p.author;
+      $("mMeta").textContent = `${authorLabel} · v${p.version} · ${p.category} · ${formatBytes(p.size_bytes)} · SHA-256 ${p.sha256.slice(0, 12)}…`;
       if (p.preview_url) {
         $("mPreview").src = p.preview_url;
         $("mPreview").style.display = "block";
