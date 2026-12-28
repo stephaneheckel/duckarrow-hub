@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DuckArrow Hub — Workflow Marketplace</title>
+  <link rel="icon" type="image/png" href="./duckarrow-icon.png" />
   <meta name="description" content="Official plug-and-play workflow packs, sample datasets, and templates for DuckArrow Data Studio by DATANOSCO." />
   <style>
     :root {
@@ -38,10 +39,8 @@
       display: flex; align-items: center; justify-content: space-between; gap: 16px;
     }
     .brand { display: flex; align-items: center; gap: 12px; }
-    .logo {
-      width: 34px; height: 34px; border-radius: 9px;
-      background: linear-gradient(135deg, #0ea5e9, #22c55e);
-      display: grid; place-items: center; font-weight: 800; color: #061018; font-size: 16px;
+    .logo-img {
+      width: 36px; height: 36px; object-fit: contain; display: block;
     }
     .brand h1 { margin: 0; font-size: 17px; letter-spacing: -0.01em; }
     .brand small { display: block; color: var(--muted); font-size: 12px; }
@@ -179,7 +178,7 @@
   <header>
     <div class="nav">
       <div class="brand">
-        <div class="logo">DA</div>
+        <img class="logo-img" src="./duckarrow-icon.png" alt="DuckArrow" />
         <div>
           <h1 id="hubTitle">DuckArrow Hub</h1>
           <small>Plug-and-Play Workflow Marketplace · DATANOSCO</small>
