@@ -1,0 +1,6 @@
+hub_id,hub_name,city,lat,lon,express_radius_km,max_radius_km,has_cold_chain,base_fee_cad,per_km_fee_cad
+HUB-MTL,Montreal Central Hub,Montreal,45.5017,-73.5673,12.0,45.0,true,6.00,0.65
+HUB-LAV,Laval North Depot,Laval,45.6066,-73.7124,10.0,35.0,false,5.50,0.60
+HUB-LNG,Longueuil South Shore,Longueuil,45.5312,-73.5181,10.0,40.0,true,5.75,0.60
+HUB-QBC,Quebec City Hub,Quebec City,46.8139,-71.2080,12.0,45.0,true,6.25,0.70
+HUB-OTT,Ottawa East Depot,Ottawa,45.4215,-75.6972,12.0,40.0,false,6.00,0.65
