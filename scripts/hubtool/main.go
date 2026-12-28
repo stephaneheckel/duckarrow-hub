@@ -146,23 +146,24 @@ func main() {
 func cmdValidate(args []string) {
 	fsFlags := flag.NewFlagSet("validate", flag.ExitOnError)
 	rootDir := fsFlags.String("root", ".", "repository root directory")
+	packsDirFlag := fsFlags.String("packs-dir", "", "optional override path to packs/ directory (for safe PR inspection)")
 	prAuthor := fsFlags.String("pr-author", "", "GitHub username of PR author (optional)")
 	_ = fsFlags.Parse(args)
 
-	authors, err := loadAuthors(filepath.Join(*rootDir, "authors.yaml"))
-	if err != nil {
-		fatalf("failed to load authors.yaml: %v", err)
-	}
+	authors := loadAuthors(*rootDir)
 
 	if *prAuthor != "" && authors.RequireVerifiedAuthor {
 		handle := strings.ToLower(strings.TrimSpace(*prAuthor))
 		if _, ok := findAuthor(authors, handle); !ok {
-			fatalf("PR author %q is not listed in authors.yaml (require_verified_author=true). Ask a maintainer to add you to authors.yaml first.", *prAuthor)
+			fatalf("PR author %q is not an approved DuckArrow Hub author. Ask the hub maintainer to add your GitHub handle to HUB_VERIFIED_AUTHORS.", *prAuthor)
 		}
-		fmt.Printf("OK: PR author %q is verified in authors.yaml\n", *prAuthor)
+		fmt.Printf("OK: PR author %q is verified\n", *prAuthor)
 	}
 
 	packsDir := filepath.Join(*rootDir, "packs")
+	if strings.TrimSpace(*packsDirFlag) != "" {
+		packsDir = strings.TrimSpace(*packsDirFlag)
+	}
 	packDirs, err := listPackDirs(packsDir)
 	if err != nil {
 		fatalf("failed to list packs/: %v", err)
@@ -201,10 +202,7 @@ func cmdBuild(args []string) {
 	hubName := fsFlags.String("hub-name", "DuckArrow Official Hub", "display name of the hub")
 	_ = fsFlags.Parse(args)
 
-	authors, err := loadAuthors(filepath.Join(*rootDir, "authors.yaml"))
-	if err != nil {
-		fatalf("failed to load authors.yaml: %v", err)
-	}
+	authors := loadAuthors(*rootDir)
 
 	pubKey := strings.TrimSpace(readOptionalFile(filepath.Join(*rootDir, "public_key.txt")))
 	base := strings.TrimRight(*baseURL, "/")
@@ -566,16 +564,48 @@ func buildTarGz(srcDir, dstPath string) (int64, string, error) {
 	return stat.Size(), hex.EncodeToString(hasher.Sum(nil)), nil
 }
 
-func loadAuthors(path string) (*AuthorsConfig, error) {
-	raw, err := os.ReadFile(path)
-	if err != nil {
-		return nil, err
+// loadAuthors reads verified authors from the private HUB_VERIFIED_AUTHORS secret env var
+// (newline or comma separated: "handle:official", "handle:verified_partner", or bare "handle").
+// If HUB_VERIFIED_AUTHORS contains "*", open community PRs are allowed.
+// Falls back to authors.yaml (if present) or default owner ("stephaneheckel:official").
+func loadAuthors(rootDir string) *AuthorsConfig {
+	cfg := &AuthorsConfig{
+		RequireVerifiedAuthor: true,
+		Authors:               map[string]AuthorEntry{},
 	}
-	var cfg AuthorsConfig
-	if err := yaml.Unmarshal(raw, &cfg); err != nil {
-		return nil, err
+	if envRaw := strings.TrimSpace(os.Getenv("HUB_VERIFIED_AUTHORS")); envRaw != "" {
+		for _, line := range strings.FieldsFunc(envRaw, func(r rune) bool {
+			return r == '\n' || r == '\r' || r == ','
+		}) {
+			entry := strings.TrimSpace(line)
+			if entry == "" || strings.HasPrefix(entry, "#") {
+				continue
+			}
+			if entry == "*" {
+				cfg.RequireVerifiedAuthor = false
+				continue
+			}
+			parts := strings.SplitN(entry, ":", 2)
+			handle := strings.ToLower(strings.TrimSpace(parts[0]))
+			tier := "verified_partner"
+			if len(parts) == 2 && strings.TrimSpace(parts[1]) != "" {
+				tier = strings.ToLower(strings.TrimSpace(parts[1]))
+			}
+			if handle != "" {
+				cfg.Authors[handle] = AuthorEntry{Name: handle, Tier: tier}
+			}
+		}
+		if len(cfg.Authors) > 0 || !cfg.RequireVerifiedAuthor {
+			return cfg
+		}
 	}
-	return &cfg, nil
+	if raw, err := os.ReadFile(filepath.Join(rootDir, "authors.yaml")); err == nil {
+		if err := yaml.Unmarshal(raw, cfg); err == nil && len(cfg.Authors) > 0 {
+			return cfg
+		}
+	}
+	cfg.Authors["stephaneheckel"] = AuthorEntry{Name: "Stéphane Heckel · DATANOSCO", Tier: "official"}
+	return cfg
 }
 
 func findAuthor(cfg *AuthorsConfig, handle string) (AuthorEntry, bool) {

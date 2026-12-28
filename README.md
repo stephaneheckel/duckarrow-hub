@@ -37,7 +37,7 @@ On merge to `main`, GitHub Actions automatically:
 1. Open your workflow in **DuckArrow Data Studio** and click **Export / Share Package…** (or **Hub → + Submit Package**).
 2. DuckArrow automatically captures `preview.png`, strips secrets, and exports a clean `packs/<pack_id>/` folder.
 3. Fork this repository, add your folder under `packs/<pack_id>/`, and open a Pull Request.
-4. `validate-pack.yml` verifies schema, `preview.png`, author status (`authors.yaml`), and zero leaked secrets.
+4. `validate-pack.yml` verifies schema, `preview.png`, verified author status, and zero leaked secrets.
 5. Once approved and merged, your pack goes live automatically.
 
 ---

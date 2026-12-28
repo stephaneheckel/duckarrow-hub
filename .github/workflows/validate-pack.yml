@@ -1,11 +1,9 @@
 name: Validate DuckArrow Pack
 
 on:
-  pull_request:
+  pull_request_target:
     paths:
       - 'packs/**'
-      - 'authors.yaml'
-      - 'scripts/hubtool/**'
 
 permissions:
   contents: read
@@ -14,8 +12,15 @@ jobs:
   validate-pack:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout trusted validator (main)
         uses: actions/checkout@v4
+
+      - name: Checkout PR packs (read-only inspection)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+          path: pr_checkout
 
       - name: Setup Go
         uses: actions/setup-go@v5
@@ -25,4 +30,6 @@ jobs:
 
       - name: Run pack validator
         working-directory: scripts/hubtool
-        run: go run . validate --root ../.. --pr-author "${{ github.event.pull_request.user.login }}"
+        env:
+          HUB_VERIFIED_AUTHORS: ${{ secrets.HUB_VERIFIED_AUTHORS }}
+        run: go run . validate --root ../.. --packs-dir ../../pr_checkout/packs --pr-author "${{ github.event.pull_request.user.login }}"

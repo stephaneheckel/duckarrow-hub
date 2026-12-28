@@ -31,6 +31,7 @@ jobs:
         working-directory: scripts/hubtool
         env:
           HUB_ED25519_PRIVATE_KEY: ${{ secrets.HUB_ED25519_PRIVATE_KEY }}
+          HUB_VERIFIED_AUTHORS: ${{ secrets.HUB_VERIFIED_AUTHORS }}
         run: |
           go run . validate --root ../..
           go run . build --root ../.. --out ../../dist \
