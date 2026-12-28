@@ -1,0 +1,243 @@
+{
+  "schema_version": 1,
+  "id": "delivery_hub_dispatch_spatial",
+  "name": "Same-Day Delivery Hub Dispatch (Spatial + Excel)",
+  "description": "Assigns incoming customer orders to the closest eligible fulfillment hub using DuckDB Spatial (geodesic distance and geofence polygons), enforces cold-chain and VIP free-shipping business rules, escalates out-of-range orders to 3PL carriers, and exports an operations-ready Excel (.xlsx) dispatch plan plus DuckDB hub KPIs.",
+  "default_params": {
+    "carrier_csv": "workspace/output/carrier_escalations.csv",
+    "dispatch_duckdb": "workspace/data/delivery_hub_dispatch_spatial/delivery_dispatch.duckdb",
+    "dispatch_xlsx": "workspace/output/daily_dispatch_plan.xlsx",
+    "express_surcharge_cad": 5,
+    "free_shipping_threshold": 150,
+    "hubs_csv": "workspace/data/delivery_hub_dispatch_spatial/delivery_hubs.csv",
+    "orders_csv": "workspace/data/delivery_hub_dispatch_spatial/delivery_orders.csv",
+    "zones_csv": "workspace/data/delivery_hub_dispatch_spatial/delivery_zones.csv"
+  },
+  "nodes": [
+    {
+      "id": "read_orders",
+      "name": "Read Daily Delivery Orders",
+      "type": "FILES_IO",
+      "x": 8.935532233883052,
+      "y": 107.51124437781107,
+      "width": 224,
+      "height": 92,
+      "config": {
+        "batch_size": 4096,
+        "format": "csv",
+        "has_header": "true",
+        "mode": "read",
+        "path": "{{ .params.orders_csv }}"
+      }
+    },
+    {
+      "id": "assign_hub_and_price",
+      "name": "Assign Hub \u0026 Calculate Fee",
+      "type": "DUCKDB_SQL",
+      "x": 390,
+      "y": 190,
+      "width": 240,
+      "height": 92,
+      "config": {
+        "compression": "none",
+        "init_sql": "INSTALL spatial;\nLOAD spatial;\nSET geometry_always_xy = true;\nCREATE OR REPLACE TABLE hubs AS\nSELECT * FROM read_csv_auto('{{ .params.hubs_csv }}', header = true);\nCREATE OR REPLACE TABLE zones AS\nSELECT zone_id, zone_name, zone_type, surcharge_cad, ST_GeomFromText(polygon_wkt) AS geom\nFROM read_csv_auto('{{ .params.zones_csv }}', header = true);\nCREATE OR REPLACE MACRO distance_km(lat1, lon1, lat2, lon2) AS\n    ROUND(ST_Distance_Sphere(ST_Point(lon1, lat1), ST_Point(lon2, lat2)) / 1000.0, 2);\nCREATE OR REPLACE MACRO is_inside_zone(lat, lon, zone_geom) AS\n    ST_Contains(zone_geom, ST_Point(lon, lat));",
+        "output_format": "parquet",
+        "sql": "WITH hub_candidates AS (\n    SELECT\n        o.order_id,\n        o.customer_name,\n        o.city,\n        o.lat,\n        o.lon,\n        o.order_value_cad,\n        o.weight_kg,\n        o.requires_cold_chain,\n        o.requested_speed,\n        h.hub_id,\n        h.hub_name,\n        h.express_radius_km,\n        h.max_radius_km,\n        h.base_fee_cad,\n        h.per_km_fee_cad,\n        distance_km(o.lat, o.lon, h.lat, h.lon) AS hub_distance_km\n    FROM \"in\" o\n    JOIN hubs h\n      ON (o.requires_cold_chain = false OR h.has_cold_chain = true)\n),\nnearest_hub AS (\n    SELECT *\n    FROM hub_candidates\n    QUALIFY ROW_NUMBER() OVER (\n        PARTITION BY order_id\n        ORDER BY hub_distance_km ASC\n    ) = 1\n),\nwith_zone AS (\n    SELECT\n        n.*,\n        COALESCE(z.zone_name, 'Standard Metro') AS delivery_zone,\n        COALESCE(z.surcharge_cad, 0.0) AS zone_surcharge_cad\n    FROM nearest_hub n\n    LEFT JOIN zones z\n      ON is_inside_zone(n.lat, n.lon, z.geom)\n),\nclassified AS (\n    SELECT\n        order_id,\n        customer_name,\n        city,\n        order_value_cad,\n        weight_kg,\n        requires_cold_chain,\n        requested_speed,\n        CASE\n            WHEN hub_distance_km \u003e max_radius_km THEN '3PL_PARTNER'\n            ELSE hub_id\n        END AS assigned_hub_id,\n        CASE\n            WHEN hub_distance_km \u003e max_radius_km THEN\n                CASE WHEN requires_cold_chain THEN '3PL Cold-Chain Carrier' ELSE '3PL Regional Carrier' END\n            ELSE hub_name\n        END AS assigned_hub,\n        hub_distance_km,\n        delivery_zone,\n        zone_surcharge_cad,\n        CASE\n            WHEN hub_distance_km \u003e max_radius_km THEN 'THIRD_PARTY_CARRIER'\n            WHEN requested_speed = 'EXPRESS' AND hub_distance_km \u003c= express_radius_km THEN 'SAME_DAY_EXPRESS'\n            ELSE 'STANDARD_FLEET'\n        END AS dispatch_channel,\n        CASE\n            WHEN hub_distance_km \u003e max_radius_km THEN ROUND(18.0 + weight_kg * 1.25 + CASE WHEN requires_cold_chain THEN 8.0 ELSE 0.0 END, 2)\n            WHEN requested_speed = 'EXPRESS' AND hub_distance_km \u003c= express_radius_km THEN ROUND(base_fee_cad + hub_distance_km * per_km_fee_cad + {{ .params.express_surcharge_cad }}, 2)\n            ELSE ROUND(base_fee_cad + hub_distance_km * per_km_fee_cad, 2)\n        END AS raw_delivery_fee_cad\n    FROM with_zone\n)\nSELECT\n    order_id,\n    customer_name,\n    city,\n    order_value_cad,\n    weight_kg,\n    requires_cold_chain,\n    dispatch_channel,\n    assigned_hub_id,\n    assigned_hub,\n    hub_distance_km,\n    delivery_zone,\n    zone_surcharge_cad,\n    CASE\n        WHEN dispatch_channel = 'STANDARD_FLEET' AND order_value_cad \u003e= {{ .params.free_shipping_threshold }} THEN 0.0\n        WHEN dispatch_channel = 'SAME_DAY_EXPRESS' AND order_value_cad \u003e= {{ .params.free_shipping_threshold }} THEN ROUND(raw_delivery_fee_cad * 0.5, 2)\n        ELSE raw_delivery_fee_cad\n    END AS base_delivery_fee_cad,\n    ROUND(\n        CASE\n            WHEN dispatch_channel = 'STANDARD_FLEET' AND order_value_cad \u003e= {{ .params.free_shipping_threshold }} THEN 0.0\n            WHEN dispatch_channel = 'SAME_DAY_EXPRESS' AND order_value_cad \u003e= {{ .params.free_shipping_threshold }} THEN raw_delivery_fee_cad * 0.5\n            ELSE raw_delivery_fee_cad\n        END + zone_surcharge_cad,\n        2\n    ) AS total_delivery_fee_cad,\n    CASE\n        WHEN dispatch_channel = 'SAME_DAY_EXPRESS' THEN '2-Hour Express Window'\n        WHEN dispatch_channel = 'STANDARD_FLEET' THEN 'Next-Day Fleet Route'\n        ELSE 'External 3PL Handover (2-3 Days)'\n    END AS service_promise\nFROM classified\nORDER BY dispatch_channel ASC, assigned_hub ASC, hub_distance_km ASC"
+      }
+    },
+    {
+      "id": "filter_own_fleet",
+      "name": "Own-Fleet Dispatch Orders",
+      "type": "SQL_TRANSFORM",
+      "x": 740,
+      "y": 70,
+      "width": 230,
+      "height": 92,
+      "config": {
+        "sql": "SELECT\n    order_id,\n    customer_name,\n    city,\n    assigned_hub,\n    dispatch_channel,\n    service_promise,\n    requires_cold_chain,\n    hub_distance_km,\n    delivery_zone,\n    order_value_cad,\n    zone_surcharge_cad,\n    total_delivery_fee_cad\nFROM \"in\"\nWHERE dispatch_channel IN ('SAME_DAY_EXPRESS', 'STANDARD_FLEET')\nORDER BY assigned_hub ASC, dispatch_channel ASC, hub_distance_km ASC"
+      }
+    },
+    {
+      "id": "filter_3pl_carrier",
+      "name": "3PL Carrier Escalations",
+      "type": "SQL_TRANSFORM",
+      "x": 740,
+      "y": 195,
+      "width": 230,
+      "height": 92,
+      "config": {
+        "sql": "SELECT\n    order_id,\n    customer_name,\n    city,\n    assigned_hub AS carrier_tier,\n    requires_cold_chain,\n    weight_kg,\n    hub_distance_km AS nearest_hub_km,\n    order_value_cad,\n    total_delivery_fee_cad AS estimated_3pl_cost_cad\nFROM \"in\"\nWHERE dispatch_channel = 'THIRD_PARTY_CARRIER'\nORDER BY hub_distance_km DESC"
+      }
+    },
+    {
+      "id": "agg_hub_kpis",
+      "name": "Hub Workload \u0026 Margin Summary",
+      "type": "SQL_TRANSFORM",
+      "x": 740,
+      "y": 320,
+      "width": 230,
+      "height": 92,
+      "config": {
+        "sql": "SELECT\n    assigned_hub,\n    dispatch_channel,\n    COUNT(*) AS order_count,\n    SUM(CASE WHEN requires_cold_chain THEN 1 ELSE 0 END) AS cold_chain_orders,\n    ROUND(AVG(hub_distance_km), 2) AS avg_distance_km,\n    ROUND(SUM(order_value_cad), 2) AS gross_order_value_cad,\n    ROUND(SUM(total_delivery_fee_cad), 2) AS total_delivery_fees_cad\nFROM \"in\"\nGROUP BY assigned_hub, dispatch_channel\nORDER BY order_count DESC, assigned_hub ASC"
+      }
+    },
+    {
+      "id": "export_excel_dispatch",
+      "name": "Export Excel Dispatch Plan",
+      "type": "DUCKDB_SQL",
+      "x": 1080,
+      "y": 70,
+      "width": 230,
+      "height": 92,
+      "config": {
+        "compression": "none",
+        "init_sql": "INSTALL excel;\nLOAD excel;\nCOPY (SELECT * FROM \"in\") TO '{{ .params.dispatch_xlsx }}' (FORMAT xlsx, HEADER true, SHEET 'Dispatch Plan');",
+        "output_format": "arrow",
+        "sql": "SELECT\n    '{{ .params.dispatch_xlsx }}' AS excel_workbook,\n    COUNT(*) AS exported_orders,\n    SUM(CASE WHEN dispatch_channel = 'SAME_DAY_EXPRESS' THEN 1 ELSE 0 END) AS express_orders,\n    ROUND(SUM(total_delivery_fee_cad), 2) AS total_fleet_fees_cad\nFROM \"in\""
+      }
+    },
+    {
+      "id": "write_3pl_csv",
+      "name": "Export 3PL Carrier Manifest",
+      "type": "FILES_IO",
+      "x": 1080,
+      "y": 195,
+      "width": 230,
+      "height": 92,
+      "config": {
+        "batch_size": 4096,
+        "format": "csv",
+        "has_header": "true",
+        "mode": "write",
+        "path": "{{ .params.carrier_csv }}"
+      }
+    },
+    {
+      "id": "write_hub_kpis_duckdb",
+      "name": "Save Hub KPI Summary",
+      "type": "DUCKDB_WRITE",
+      "x": 1080,
+      "y": 320,
+      "width": 230,
+      "height": 92,
+      "config": {
+        "connection_id": "",
+        "path": "{{ .params.dispatch_duckdb }}",
+        "schema": "main",
+        "table_name": "hub_dispatch_summary",
+        "write_mode": "replace"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_orders_to_spatial",
+      "from_node": "read_orders",
+      "from_port": "out",
+      "to_node": "assign_hub_and_price",
+      "to_port": "in"
+    },
+    {
+      "id": "e_spatial_to_fleet",
+      "from_node": "assign_hub_and_price",
+      "from_port": "out",
+      "to_node": "filter_own_fleet",
+      "to_port": "in"
+    },
+    {
+      "id": "e_spatial_to_3pl",
+      "from_node": "assign_hub_and_price",
+      "from_port": "out",
+      "to_node": "filter_3pl_carrier",
+      "to_port": "in"
+    },
+    {
+      "id": "e_spatial_to_kpis",
+      "from_node": "assign_hub_and_price",
+      "from_port": "out",
+      "to_node": "agg_hub_kpis",
+      "to_port": "in"
+    },
+    {
+      "id": "e_fleet_to_excel",
+      "from_node": "filter_own_fleet",
+      "from_port": "out",
+      "to_node": "export_excel_dispatch",
+      "to_port": "in"
+    },
+    {
+      "id": "e_3pl_to_csv",
+      "from_node": "filter_3pl_carrier",
+      "from_port": "out",
+      "to_node": "write_3pl_csv",
+      "to_port": "in"
+    },
+    {
+      "id": "e_kpis_to_duckdb",
+      "from_node": "agg_hub_kpis",
+      "from_port": "out",
+      "to_node": "write_hub_kpis_duckdb",
+      "to_port": "in"
+    }
+  ],
+  "groups": [
+    {
+      "id": "grp_ingest",
+      "title": "1. INGEST ORDERS",
+      "color": "slate",
+      "x": -21.064467766116948,
+      "y": 57.511244377811096,
+      "width": 284,
+      "height": 180
+    },
+    {
+      "id": "grp_spatial",
+      "title": "2. HUB MATCHING \u0026 ZONE PRICING",
+      "color": "purple",
+      "x": 360,
+      "y": 140,
+      "width": 300,
+      "height": 180
+    },
+    {
+      "id": "grp_queues",
+      "title": "3. DISPATCH QUEUES \u0026 KPI SUMMARY",
+      "color": "amber",
+      "x": 710,
+      "y": 20,
+      "width": 290,
+      "height": 420
+    },
+    {
+      "id": "grp_publish",
+      "title": "4. PUBLISH EXCEL \u0026 ANALYTICS",
+      "color": "green",
+      "x": 1050,
+      "y": 20,
+      "width": 290,
+      "height": 420
+    }
+  ],
+  "notes": [
+    {
+      "id": "note_business_rules",
+      "title": "Dispatch \u0026 Pricing Business Rules",
+      "body": "1. Eligibility: Cold-chain orders only match refrigerated hubs (has_cold_chain = true).\n2. Channel: Inside express_radius_km \u0026 requested EXPRESS -\u003e SAME_DAY_EXPRESS (+${{ .params.express_surcharge_cad }}). Inside max_radius_km -\u003e STANDARD_FLEET. Beyond all eligible hubs -\u003e THIRD_PARTY_CARRIER.\n3. Geofence Surcharge: Orders inside Downtown Montreal or Old Quebec zones incur zone surcharge.\n4. Free Shipping: Orders \u003e= ${{ .params.free_shipping_threshold }} get $0 Standard delivery (or 50% off Express fee).",
+      "color": "Cyan",
+      "x": -19.047368207787997,
+      "y": 451.74561367964657,
+      "width": 404,
+      "height": 185
+    },
+    {
+      "id": "note_ext_encapsulation",
+      "title": "Under the Hood: Spatial + Excel Extensions",
+      "body": "DuckDB 'spatial' plumbing (SET geometry_always_xy, ST_Point, ST_GeomFromText, ST_Distance_Sphere, ST_Contains) is hidden in Init SQL behind two readable macros:\n- distance_km(lat1, lon1, lat2, lon2)\n- is_inside_zone(lat, lon, geom)\n\nThe 'excel' extension exports the final Own-Fleet Dispatch Plan directly to a real .xlsx workbook.",
+      "color": "Cyan",
+      "x": 414.1271931601766,
+      "y": 455.83289436362907,
+      "width": 330,
+      "height": 186
+    }
+  ]
+}
