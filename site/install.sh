@@ -70,19 +70,38 @@ chmod +x "${INSTALL_DIR}/duckarrow" "${INSTALL_DIR}/duckarrow-web" "${INSTALL_DI
 ln -sf "${INSTALL_DIR}/duckarrow" "${BIN_DIR}/duckarrow"
 ln -sf "${INSTALL_DIR}/duckarrow-web" "${BIN_DIR}/duckarrow-web"
 
-if ! command -v duckdb >/dev/null 2>&1; then
-  echo "[4/4] Installing DuckDB CLI & core extensions..."
-  curl -fsSL https://install.duckdb.org | sh
-  export PATH="${HOME}/.duckdb/cli/latest:${PATH}"
-  duckdb -c "INSTALL quack; INSTALL httpfs; INSTALL sqlite; INSTALL iceberg;" >/dev/null 2>&1 || true
+MIN_DUCKDB="2.0.1"
+version_ge() {
+  [ "$(printf '%s\n%s\n' "$2" "$1" | sort -V | head -n1)" = "$2" ]
+}
+
+NEED_DUCKDB=1
+if command -v duckdb >/dev/null 2>&1; then
+  CUR_VER="$(duckdb --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -n1 || true)"
+  if [ -n "$CUR_VER" ] && version_ge "$CUR_VER" "$MIN_DUCKDB"; then
+    NEED_DUCKDB=0
+    echo "[4/4] DuckDB CLI OK (v${CUR_VER} >= v${MIN_DUCKDB})."
+  else
+    echo "[4/4] DuckDB CLI v${CUR_VER:-unknown} is older than required v${MIN_DUCKDB} — upgrading..."
+  fi
 else
-  echo "[4/4] DuckDB CLI already installed ($(duckdb --version | head -n1))."
+  echo "[4/4] DuckDB CLI not found — installing (>= v${MIN_DUCKDB})..."
+fi
+
+if [ "$NEED_DUCKDB" -eq 1 ]; then
+  curl -fsSL https://install.duckdb.org | sh
+  if [ -x "${HOME}/.duckdb/cli/latest/duckdb" ]; then
+    ln -sf "${HOME}/.duckdb/cli/latest/duckdb" "${BIN_DIR}/duckdb"
+  fi
+  export PATH="${BIN_DIR}:${HOME}/.duckdb/cli/latest:${PATH}"
+  "${BIN_DIR}/duckdb" --version || duckdb --version
+  ("${BIN_DIR}/duckdb" -c "INSTALL quack; INSTALL httpfs; INSTALL sqlite; INSTALL iceberg;" >/dev/null 2>&1 || true)
 fi
 
 echo ""
 echo "  Installed successfully!"
 echo "  Start DuckArrow Studio Web:"
-echo "    ${BIN_DIR}/duckarrow-web --web :${PORT} --workspace ${WORKSPACE_DIR} --plugins-dir ${INSTALL_DIR}/plugins"
+echo "    PATH=\"${BIN_DIR}:\$PATH\" ${BIN_DIR}/duckarrow-web --web :${PORT} --workspace ${WORKSPACE_DIR} --plugins-dir ${INSTALL_DIR}/plugins"
 echo ""
 echo "  Then open: http://localhost:${PORT}"
 echo ""
