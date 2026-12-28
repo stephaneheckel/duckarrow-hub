@@ -118,8 +118,8 @@
       "id": "assert_stress_results",
       "name": "8. Verify 3,000-Row Parity",
       "type": "SQL_TRANSFORM",
-      "x": 1088.5688073394494,
-      "y": 285.33944954128435,
+      "x": 1134.6998008024016,
+      "y": 453.8178604494571,
       "width": 244,
       "height": 92,
       "config": {
