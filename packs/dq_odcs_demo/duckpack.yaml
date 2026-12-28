@@ -1,0 +1,18 @@
+schema_version: 1
+id: dq_odcs_demo
+name: Data Quality — ODCS v3 Data Contract & Quarantine Demo
+version: 1.0.0
+author: DATANOSCO
+author_handle: stephaneheckel
+license: MIT
+category: General
+tags: []
+offline_ready: true
+min_duckarrow_version: 1.0.0
+summary: 'Validates 10,000 orders against workspace/contracts/orders.odcs.yaml (Open Data Contract Standard v3.2.0) PLUS an inline rule:'
+entrypoints:
+    - workflows/dq_odcs_demo.etl.json
+security:
+    contains_python: false
+    contains_shell: false
+    contains_custom_plugins: false
