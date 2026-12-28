@@ -466,11 +466,15 @@ func validatePack(dir, folderID string) (*DuckpackManifest, bool, error) {
 			Nodes []struct {
 				Type string `json:"type"`
 			} `json:"nodes"`
+			Notes []struct {
+				Title string `json:"title"`
+				Body  string `json:"body"`
+			} `json:"notes"`
 		}
 		if err := json.Unmarshal(raw, &wf); err != nil {
 			return nil, false, fmt.Errorf("entrypoint %s is not valid JSON: %w", ep, err)
 		}
-		hasStickyNote := false
+		hasStickyNote := len(wf.Notes) > 0
 		for _, n := range wf.Nodes {
 			t := strings.ToUpper(strings.TrimSpace(n.Type))
 			if t == "STICKY_NOTE" {
@@ -481,7 +485,7 @@ func validatePack(dir, folderID string) (*DuckpackManifest, bool, error) {
 			}
 		}
 		if !hasStickyNote {
-			return nil, false, fmt.Errorf("entrypoint %s must include at least one STICKY_NOTE describing the use case", ep)
+			return nil, false, fmt.Errorf("entrypoint %s must include at least one Sticky Note (notes[]) describing the use case", ep)
 		}
 	}
 
