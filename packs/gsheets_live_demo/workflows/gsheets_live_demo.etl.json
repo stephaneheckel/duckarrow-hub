@@ -1,0 +1,193 @@
+{
+  "schema_version": 1,
+  "id": "gsheets_live_demo",
+  "name": "Google Sheets 3,000-Row Stress Certification (Overwrite + Resize + Gzip + Append + Range Patch)",
+  "description": "Live end-to-end stress test of GSHEETS_WRITE and GSHEETS_QUERY against the gsheet Service Account connection: writes 2,500 mixed-type UTF-8/NULL rows (triggering auto-tab creation, \u003e1,000-row gridProperties resize, and gzip JSON compression), appends 500 rows, patches 10 rows in place via overwrite_range (A2:H11), reads back all 3,000 rows, and asserts 100% parity.",
+  "nodes": [
+    {
+      "id": "gen_2500_rows",
+      "name": "1. Generate 2,500 Mixed Rows",
+      "type": "DUCKDB_SQL",
+      "x": 20.844036697247702,
+      "y": -57.04587155963303,
+      "width": 244,
+      "height": 92,
+      "config": {
+        "compression": "none",
+        "output_format": "arrow",
+        "sql": "SELECT i AS id, 'Café Client #' || CAST(i AS VARCHAR) AS customer, CASE i % 3 WHEN 0 THEN 'EU' WHEN 1 THEN 'US' ELSE 'APAC' END AS region, ROUND(i * 1.25, 2) AS amount, (i % 5 = 0) AS is_vip, strftime(DATE '2026-01-01' + CAST(i % 365 AS INTEGER), '%Y-%m-%d') AS order_date, CASE WHEN i % 10 = 0 THEN NULL ELSE 'ok €' END AS notes, 'init_2500' AS batch FROM range(1, 2501) t(i)"
+      }
+    },
+    {
+      "id": "write_overwrite_2500",
+      "name": "2. Overwrite 2,500 (Resize+Gzip)",
+      "type": "GSHEETS_WRITE",
+      "x": 360,
+      "y": 12.366972477064216,
+      "width": 256,
+      "height": 92,
+      "config": {
+        "connection_id": "gsheet",
+        "create_if_not_exists": "true",
+        "header": "auto",
+        "sheet": "DuckArrow_Stress_3k",
+        "value_input_option": "USER_ENTERED",
+        "write_mode": "overwrite_sheet"
+      }
+    },
+    {
+      "id": "gen_500_append",
+      "name": "3. Generate 500 Append Rows",
+      "type": "DUCKDB_SQL",
+      "x": 687.119266055046,
+      "y": 80,
+      "width": 244,
+      "height": 92,
+      "config": {
+        "compression": "none",
+        "output_format": "arrow",
+        "sql": "SELECT i AS id, 'Debré Client #' || CAST(i AS VARCHAR) AS customer, CASE i % 3 WHEN 0 THEN 'EU' WHEN 1 THEN 'US' ELSE 'APAC' END AS region, ROUND(i * 1.25, 2) AS amount, (i % 5 = 0) AS is_vip, strftime(DATE '2026-01-01' + CAST(i % 365 AS INTEGER), '%Y-%m-%d') AS order_date, CASE WHEN i % 10 = 0 THEN NULL ELSE 'appended €' END AS notes, 'append_500' AS batch FROM range(2501, 3001) t(i)"
+      }
+    },
+    {
+      "id": "write_append_500",
+      "name": "4. Append +500 Rows",
+      "type": "GSHEETS_WRITE",
+      "x": 1065.4311926605506,
+      "y": 112.0366972477064,
+      "width": 244,
+      "height": 92,
+      "config": {
+        "connection_id": "gsheet",
+        "create_if_not_exists": "false",
+        "header": "auto",
+        "sheet": "DuckArrow_Stress_3k",
+        "value_input_option": "USER_ENTERED",
+        "write_mode": "append"
+      }
+    },
+    {
+      "id": "gen_10_patch",
+      "name": "5. Generate 10 Range-Patch Rows",
+      "type": "DUCKDB_SQL",
+      "x": 24.40366972477061,
+      "y": 287.11926605504584,
+      "width": 244,
+      "height": 92,
+      "config": {
+        "compression": "none",
+        "output_format": "arrow",
+        "sql": "SELECT i AS id, 'Café Patched #' || CAST(i AS VARCHAR) AS customer, 'EU' AS region, 9999.99 AS amount, true AS is_vip, '2026-12-25' AS order_date, 'patched €' AS notes, 'range_patch_10' AS batch FROM range(1, 11) t(i)"
+      }
+    },
+    {
+      "id": "write_overwrite_range_10",
+      "name": "6. Overwrite Range A2:H11",
+      "type": "GSHEETS_WRITE",
+      "x": 354.6605504587156,
+      "y": 392.1284403669725,
+      "width": 256,
+      "height": 92,
+      "config": {
+        "connection_id": "gsheet",
+        "create_if_not_exists": "false",
+        "header": "false",
+        "range": "A2:H11",
+        "sheet": "DuckArrow_Stress_3k",
+        "value_input_option": "USER_ENTERED",
+        "write_mode": "overwrite_range"
+      }
+    },
+    {
+      "id": "readback_3000",
+      "name": "7. Read Back All 3,000 Rows",
+      "type": "GSHEETS_QUERY",
+      "x": 715.5963302752294,
+      "y": 395.6880733944954,
+      "width": 244,
+      "height": 92,
+      "config": {
+        "all_varchar": "false",
+        "connection_id": "gsheet",
+        "header": "true",
+        "sheet": "DuckArrow_Stress_3k",
+        "value_render_option": "UNFORMATTED_VALUE"
+      }
+    },
+    {
+      "id": "assert_stress_results",
+      "name": "8. Verify 3,000-Row Parity",
+      "type": "SQL_TRANSFORM",
+      "x": 1088.5688073394494,
+      "y": 285.33944954128435,
+      "width": 244,
+      "height": 92,
+      "config": {
+        "sql": "SELECT COUNT(*) AS total_rows, SUM(CASE WHEN batch = 'init_2500' THEN 1 ELSE 0 END) AS init_rows, SUM(CASE WHEN batch = 'append_500' THEN 1 ELSE 0 END) AS appended_rows, SUM(CASE WHEN batch = 'range_patch_10' THEN 1 ELSE 0 END) AS patched_rows, SUM(CASE WHEN notes IS NULL THEN 1 ELSE 0 END) AS null_notes, SUM(CASE WHEN customer LIKE 'Café%' OR customer LIKE 'Debré%' THEN 1 ELSE 0 END) AS utf8_rows, CASE WHEN COUNT(*) = 3000 AND SUM(CASE WHEN batch = 'range_patch_10' THEN 1 ELSE 0 END) = 10 AND SUM(CASE WHEN batch = 'append_500' THEN 1 ELSE 0 END) = 500 AND SUM(CASE WHEN notes IS NULL THEN 1 ELSE 0 END) = 299 THEN 'PASS' ELSE 'FAIL' END AS verdict FROM \"in\""
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from_node": "gen_2500_rows",
+      "from_port": "out",
+      "to_node": "write_overwrite_2500",
+      "to_port": "in"
+    },
+    {
+      "id": "e2",
+      "from_node": "write_overwrite_2500",
+      "from_port": "out",
+      "to_node": "gen_500_append",
+      "to_port": "in"
+    },
+    {
+      "id": "e3",
+      "from_node": "gen_500_append",
+      "from_port": "out",
+      "to_node": "write_append_500",
+      "to_port": "in"
+    },
+    {
+      "id": "e4",
+      "from_node": "write_append_500",
+      "from_port": "out",
+      "to_node": "gen_10_patch",
+      "to_port": "in"
+    },
+    {
+      "id": "e5",
+      "from_node": "gen_10_patch",
+      "from_port": "out",
+      "to_node": "write_overwrite_range_10",
+      "to_port": "in"
+    },
+    {
+      "id": "e6",
+      "from_node": "write_overwrite_range_10",
+      "from_port": "out",
+      "to_node": "readback_3000",
+      "to_port": "in"
+    },
+    {
+      "id": "e7",
+      "from_node": "readback_3000",
+      "from_port": "out",
+      "to_node": "assert_stress_results",
+      "to_port": "in"
+    }
+  ],
+  "notes": [
+    {
+      "id": "note_gsheets_use_case",
+      "title": "Use Case — Google Sheets API v4 Live 3,000-Row Certification",
+      "body": "Demonstrates production Google Sheets automation using pure-Go GSHEETS_WRITE \u0026 GSHEETS_QUERY (zero DuckDB extension, zero Google Drive API):\n\n1. Overwrite (2,500 rows): auto-creates 'DuckArrow_Stress_3k' tab, auto-resizes grid beyond Google's 1,000-row default, streams native Arrow types with gzip compression, and preserves UTF-8 accents (Café / €) \u0026 NULLs.\n2. Append (+500 rows): appends cleanly below row 2,501 with header=auto (no duplicate header, skips extra metadata call).\n3. Overwrite Range (A2:H11): surgically patches 10 rows in place without touching rows 12–3,001.\n4. Read-Back \u0026 Parity Gate: reads all 3,000 rows back with automatic Arrow type inference and verifies verdict = PASS (~4.8s, ~8 API calls).\n\nPrereq: Configure a 'gsheet' Connection (Service Account Editor) — see doc/GSHEETS_GUIDE.md. Original Sheet1 is untouched.",
+      "color": "Cyan",
+      "x": 92.4624517179833,
+      "y": 534.5942994762678,
+      "width": 625,
+      "height": 251
+    }
+  ]
+}

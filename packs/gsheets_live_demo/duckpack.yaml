@@ -1,0 +1,27 @@
+schema_version: 1
+id: gsheets_live_demo
+name: Google Sheets 3,000-Row Stress Certification (Overwrite + Resize + Gzip + Append + Range Patch)
+version: 1.0.0
+author: DATANOSCO
+author_handle: stephaneheckel
+license: MIT
+category: Spreadsheets
+tags:
+    - duckdb
+    - google-sheets
+    - gsheets
+offline_ready: false
+min_duckarrow_version: 1.0.0
+summary: 'Demonstrates production Google Sheets automation using pure-Go GSHEETS_WRITE & GSHEETS_QUERY (zero DuckDB extension, zero Google Drive API):'
+entrypoints:
+    - workflows/gsheets_live_demo.etl.json
+required_connections:
+    - id: gsheet
+      kind: gsheets
+      required: true
+      description: Connection "gsheet" (gsheets) required by this workflow.
+      setup_guide: Enable Google Sheets API in GCP -> Create Service Account JSON -> Share target spreadsheet as Editor. See doc/GSHEETS_GUIDE.md.
+security:
+    contains_python: false
+    contains_shell: false
+    contains_custom_plugins: false
