@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DuckArrow Hub — Workflow Marketplace</title>
+  <meta name="description" content="Official plug-and-play workflow packs, sample datasets, and templates for DuckArrow Data Studio by DATANOSCO." />
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-2: #192234;
+      --border: #25324a;
+      --text: #e6edf7;
+      --muted: #8ea0bd;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #13223b 0%, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(11, 15, 23, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      max-width: 1240px; margin: 0 auto; padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: linear-gradient(135deg, #0ea5e9, #22c55e);
+      display: grid; place-items: center; font-weight: 800; color: #061018; font-size: 16px;
+    }
+    .brand h1 { margin: 0; font-size: 17px; letter-spacing: -0.01em; }
+    .brand small { display: block; color: var(--muted); font-size: 12px; }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: border-color .15s, background .15s, transform .1s;
+    }
+    .btn:hover { border-color: var(--accent); background: #1f2b42; }
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      border-color: transparent; color: #fff;
+    }
+    .btn-primary:hover { filter: brightness(1.08); border-color: transparent; }
+    .btn-green {
+      background: linear-gradient(135deg, #16a34a, #22c55e);
+      border-color: transparent; color: #04130a;
+    }
+    main { max-width: 1240px; margin: 0 auto; padding: 28px 24px 64px; }
+    .hero {
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+      gap: 20px; margin-bottom: 24px;
+    }
+    .hero h2 { margin: 0 0 6px; font-size: 28px; letter-spacing: -0.02em; }
+    .hero p { margin: 0; color: var(--muted); max-width: 680px; line-height: 1.5; }
+    .meta-bar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      margin-bottom: 22px;
+    }
+    .search {
+      flex: 1; min-width: 240px; padding: 10px 14px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-size: 14px; outline: none;
+    }
+    .search:focus { border-color: var(--accent); }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      cursor: pointer;
+    }
+    .pill.active { background: rgba(56, 189, 248, 0.16); border-color: var(--accent); color: var(--accent); }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden; display: flex; flex-direction: column; cursor: pointer;
+      transition: transform .15s, border-color .15s, box-shadow .15s;
+    }
+    .card:hover {
+      transform: translateY(-2px); border-color: #38bdf870;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+    .thumb-wrap {
+      aspect-ratio: 16 / 9; background: #090d14; border-bottom: 1px solid var(--border);
+      position: relative; overflow: hidden; display: grid; place-items: center;
+    }
+    .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb-placeholder { color: var(--muted); font-size: 13px; }
+    .badge-row {
+      position: absolute; top: 10px; left: 10px; right: 10px;
+      display: flex; justify-content: space-between; gap: 6px; pointer-events: none;
+    }
+    .badge {
+      padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: rgba(11, 15, 23, 0.85); border: 1px solid var(--border); color: var(--text);
+    }
+    .badge.official { border-color: #22c55e80; color: #4ade80; }
+    .badge.verified { border-color: #38bdf880; color: #38bdf8; }
+    .badge.offline { border-color: #38bdf880; color: #7dd3fc; }
+    .badge.warn { border-color: #f59e0b80; color: #fbbf24; }
+    .card-body { padding: 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .card-title { margin: 0; font-size: 16px; line-height: 1.3; }
+    .card-summary { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; flex: 1; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .tag {
+      font-size: 11px; color: var(--muted); background: var(--surface-2);
+      padding: 2px 8px; border-radius: 6px; border: 1px solid #223048;
+    }
+    .card-footer {
+      padding: 12px 16px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; color: var(--muted);
+    }
+    .empty {
+      background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius);
+      padding: 48px 24px; text-align: center; color: var(--muted);
+    }
+    .empty h3 { margin: 0 0 8px; color: var(--text); }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(4, 7, 13, 0.78); backdrop-filter: blur(6px);
+      display: none; place-items: center; padding: 20px; z-index: 50;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      width: min(880px, 100%); max-height: 90vh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 24px;
+    }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+      margin-bottom: 16px;
+    }
+    .modal-header h3 { margin: 0; font-size: 20px; }
+    .modal-preview {
+      width: 100%; border-radius: 10px; border: 1px solid var(--border);
+      margin-bottom: 16px; cursor: zoom-in; background: #090d14;
+    }
+    .install-box {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    }
+    .cli-cmd {
+      flex: 1; min-width: 240px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px; background: #0a0f18; padding: 8px 10px; border-radius: 6px;
+      border: 1px solid var(--border); color: #93c5fd; overflow-x: auto;
+    }
+    .readme-box {
+      background: #0d1320; border: 1px solid var(--border); border-radius: 10px;
+      padding: 16px; font-size: 13px; line-height: 1.6; white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #cbd5e1;
+    }
+    footer {
+      max-width: 1240px; margin: 0 auto; padding: 20px 24px 40px;
+      border-top: 1px solid var(--border); color: var(--muted); font-size: 12px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="brand">
+        <div class="logo">DA</div>
+        <div>
+          <h1 id="hubTitle">DuckArrow Hub</h1>
+          <small>Plug-and-Play Workflow Marketplace · DATANOSCO</small>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <a class="btn" href="./index.json" target="_blank" rel="noopener">index.json</a>
+        <a class="btn btn-primary" id="submitBtn" href="https://github.com/stephaneheckel/duckarrow-hub/pulls" target="_blank" rel="noopener">+ Submit a Workflow</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div>
+        <h2>Plug-and-Play DuckArrow Workflows</h2>
+        <p>Verified, self-contained <code>.duckpack</code> templates with workflows, sample datasets, ODCS contracts, and guided connection setup — verified with SHA-256 &amp; Ed25519.</p>
+      </div>
+      <div id="stats" style="color: var(--muted); font-size: 13px;">Loading catalog…</div>
+    </div>
+
+    <div class="meta-bar">
+      <input id="search" class="search" type="search" placeholder="Search workflows, connectors (iceberg, gsheets, duckdb, odcs)..." />
+      <div id="pills" class="pills"></div>
+    </div>
+
+    <div id="grid" class="grid"></div>
+    <div id="empty" class="empty" style="display:none;">
+      <h3>No workflow packs published yet</h3>
+      <p>Export any workflow from <strong>DuckArrow Data Studio → Export / Share Package…</strong> and submit a Pull Request to publish your first <code>.duckpack</code> here.</p>
+    </div>
+  </main>
+
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3 id="mTitle"></h3>
+          <div id="mMeta" style="color: var(--muted); font-size: 13px; margin-top: 4px;"></div>
+        </div>
+        <button class="btn" id="mClose">Close</button>
+      </div>
+      <img id="mPreview" class="modal-preview" alt="Workflow canvas preview" style="display:none;" />
+      <div class="install-box">
+        <a id="mDeepLink" class="btn btn-green" href="#">1-Click Open in Studio</a>
+        <a id="mDownload" class="btn btn-primary" href="#" download>Download .duckpack</a>
+        <code id="mCli" class="cli-cmd"></code>
+        <button id="mCopyCli" class="btn">Copy CLI</button>
+      </div>
+      <div id="mWarn" style="display:none; margin-bottom:14px; padding:10px 12px; border-radius:8px; border:1px solid #f59e0b80; background:#f59e0b15; color:#fbbf24; font-size:13px;">
+        Contains executable code (Python/Shell/custom plugin) — review scripts before running.
+      </div>
+      <div id="mReadme" class="readme-box">Loading README…</div>
+    </div>
+  </div>
+
+  <footer>
+    <span>DuckArrow Data Studio · Open Backend-Agnostic Marketplace Protocol (<code>schema_version: 1</code>)</span>
+    <span><a href="./public_key.txt" target="_blank" rel="noopener">Ed25519 Public Key</a> · <a href="https://github.com/stephaneheckel/duckarrow-hub" target="_blank" rel="noopener">GitHub Repository</a></span>
+  </footer>
+
+  <script>
+    let allPacks = [];
+    let activeFilter = "All";
+
+    const $ = (id) => document.getElementById(id);
+
+    function formatBytes(b) {
+      if (!b) return "0 B";
+      if (b < 1024) return b + " B";
+      if (b < 1024 * 1024) return (b / 1024).toFixed(1) + " KB";
+      return (b / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function renderPills() {
+      const cats = new Set(["All", "Offline Ready"]);
+      allPacks.forEach((p) => { if (p.category) cats.add(p.category); });
+      $("pills").innerHTML = [...cats].map((c) =>
+        `<button class="pill ${activeFilter === c ? "active" : ""}" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`
+      ).join("");
+      $("pills").querySelectorAll(".pill").forEach((btn) => {
+        btn.onclick = () => { activeFilter = btn.dataset.cat; renderPills(); renderGrid(); };
+      });
+    }
+
+    function renderGrid() {
+      const q = $("search").value.trim().toLowerCase();
+      const filtered = allPacks.filter((p) => {
+        if (activeFilter === "Offline Ready" && !p.offline_ready) return false;
+        if (activeFilter !== "All" && activeFilter !== "Offline Ready" && p.category !== activeFilter) return false;
+        if (!q) return true;
+        const hay = [p.id, p.name, p.summary, p.author, p.category, ...(p.tags || []), ...(p.required_kinds || [])].join(" ").toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (filtered.length === 0) {
+        $("grid").innerHTML = "";
+        $("empty").style.display = "block";
+        return;
+      }
+      $("empty").style.display = "none";
+
+      $("grid").innerHTML = filtered.map((p) => {
+        const tierBadge = p.trust_tier === "official"
+          ? `<span class="badge official">Verified Official</span>`
+          : p.trust_tier === "verified_partner"
+          ? `<span class="badge verified">Verified Author</span>`
+          : `<span class="badge">Community</span>`;
+        const rightBadge = p.offline_ready
+          ? `<span class="badge offline">Offline Ready</span>`
+          : p.contains_executable_code
+          ? `<span class="badge warn">Contains Code</span>`
+          : `<span class="badge">${escapeHtml(p.category)}</span>`;
+        const thumb = p.preview_url
+          ? `<img src="${escapeHtml(p.preview_url)}" alt="${escapeHtml(p.name)}" loading="lazy" />`
+          : `<div class="thumb-placeholder">No preview image</div>`;
+
+        return `
+          <article class="card" data-id="${escapeHtml(p.id)}">
+            <div class="thumb-wrap">
+              ${thumb}
+              <div class="badge-row">${tierBadge}${rightBadge}</div>
+            </div>
+            <div class="card-body">
+              <h3 class="card-title">${escapeHtml(p.name)}</h3>
+              <p class="card-summary">${escapeHtml(p.summary)}</p>
+              <div class="tags">${(p.tags || []).slice(0, 5).map((t) => `<span class="tag">#${escapeHtml(t)}</span>`).join("")}</div>
+            </div>
+            <div class="card-footer">
+              <span>${escapeHtml(p.author)} · v${escapeHtml(p.version)}</span>
+              <span>${formatBytes(p.size_bytes)}</span>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      $("grid").querySelectorAll(".card").forEach((el) => {
+        el.onclick = () => openModal(allPacks.find((x) => x.id === el.dataset.id));
+      });
+    }
+
+    async function openModal(p) {
+      if (!p) return;
+      $("mTitle").textContent = p.name;
+      $("mMeta").textContent = `${p.author} · v${p.version} · ${p.category} · ${formatBytes(p.size_bytes)} · SHA-256 ${p.sha256.slice(0, 12)}…`;
+      if (p.preview_url) {
+        $("mPreview").src = p.preview_url;
+        $("mPreview").style.display = "block";
+        $("mPreview").onclick = () => window.open(p.preview_url, "_blank", "noopener");
+      } else {
+        $("mPreview").style.display = "none";
+      }
+      $("mDeepLink").href = `duckarrow://install?pack=${encodeURIComponent(p.id)}`;
+      $("mDownload").href = p.download_url;
+      const cli = `duckarrow hub install ${p.id}`;
+      $("mCli").textContent = cli;
+      $("mCopyCli").onclick = () => { navigator.clipboard.writeText(cli); $("mCopyCli").textContent = "Copied!"; setTimeout(() => $("mCopyCli").textContent = "Copy CLI", 1400); };
+      $("mWarn").style.display = p.contains_executable_code ? "block" : "none";
+      $("mReadme").textContent = "Loading README…";
+      $("modalBackdrop").classList.add("open");
+
+      if (p.readme_url) {
+        try {
+          const r = await fetch(p.readme_url);
+          $("mReadme").textContent = r.ok ? await r.text() : p.summary;
+        } catch {
+          $("mReadme").textContent = p.summary;
+        }
+      } else {
+        $("mReadme").textContent = p.summary;
+      }
+    }
+
+    $("mClose").onclick = () => $("modalBackdrop").classList.remove("open");
+    $("modalBackdrop").onclick = (e) => { if (e.target === $("modalBackdrop")) $("modalBackdrop").classList.remove("open"); };
+    $("search").oninput = renderGrid;
+
+    fetch("./index.json")
+      .then((r) => r.json())
+      .then((data) => {
+        if (data.hub_name) $("hubTitle").textContent = data.hub_name;
+        if (data.submit && data.submit.url) $("submitBtn").href = data.submit.url;
+        allPacks = data.packages || [];
+        $("stats").textContent = `${allPacks.length} verified pack${allPacks.length === 1 ? "" : "s"} · Updated ${new Date(data.updated_at).toLocaleDateString()}`;
+        renderPills();
+        renderGrid();
+      })
+      .catch(() => {
+        $("stats").textContent = "Catalog initializing…";
+        $("empty").style.display = "block";
+      });
+  </script>
+</body>
+</html>
