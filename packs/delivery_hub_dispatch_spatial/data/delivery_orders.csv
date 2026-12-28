@@ -1,0 +1,351 @@
+order_id,customer_name,city,lat,lon,order_value_cad,weight_kg,requires_cold_chain,requested_speed
+ORD-5001,Bistro Saint-Laurent,Montreal,45.5088,-73.5540,185.00,4.2,true,EXPRESS
+ORD-5002,Clinique Plateau,Montreal,45.5236,-73.5815,92.50,1.8,false,STANDARD
+ORD-5003,Marche Atwater,Montreal,45.4795,-73.5768,210.00,8.5,true,EXPRESS
+ORD-5004,Pharmacie Laval,Laval,45.5880,-73.7350,145.00,3.0,true,EXPRESS
+ORD-5005,Librairie Centropolis,Laval,45.5570,-73.7485,64.00,2.1,false,STANDARD
+ORD-5006,Boulangerie Brossard,Brossard,45.4582,-73.4685,118.00,5.0,true,EXPRESS
+ORD-5007,Atelier Boucherville,Boucherville,45.5910,-73.4490,78.50,3.4,false,STANDARD
+ORD-5008,Cafe Vieux-Quebec,Quebec City,46.8123,-71.2065,165.00,2.7,true,EXPRESS
+ORD-5009,Studio Sainte-Foy,Quebec City,46.7795,-71.2880,89.00,1.5,false,STANDARD
+ORD-5010,Fromagerie Levis,Levis,46.8032,-71.1779,134.00,4.6,true,STANDARD
+ORD-5011,TechHub Kanata,Ottawa,45.3475,-75.9150,240.00,6.2,false,STANDARD
+ORD-5012,Epicerie ByWard,Ottawa,45.4286,-75.6924,110.00,3.8,true,EXPRESS
+ORD-5013,Salon Westmount,Montreal,45.4855,-73.5960,155.00,1.2,false,EXPRESS
+ORD-5014,Garage Saint-Jerome,Saint-Jerome,45.7804,-74.0036,96.00,7.5,false,STANDARD
+ORD-5015,Hotel Mont-Tremblant,Mont-Tremblant,46.1185,-74.5962,320.00,9.0,true,EXPRESS
+ORD-5016,Universite Sherbrooke,Sherbrooke,45.3792,-71.9293,175.00,4.0,false,STANDARD
+ORD-5017,Auberge Chicoutimi,Saguenay,48.4279,-71.0685,260.00,6.8,true,STANDARD
+ORD-5018,Resto Mile-End,Montreal,45.5245,-73.5985,74.00,2.4,true,EXPRESS
+ORD-5019,Boutique Saint-Bruno,Saint-Bruno,45.5335,-73.3415,198.00,3.1,false,STANDARD
+ORD-5020,Pizzeria Gatineau,Gatineau,45.4765,-75.7013,82.00,2.9,false,EXPRESS
+ORD-5021,Laboratoire Dorval,Dorval,45.4487,-73.7418,410.00,11.0,true,EXPRESS
+ORD-5022,Fleuriste Terrebonne,Terrebonne,45.7000,-73.6333,58.00,1.6,false,STANDARD
+ORD-5023,Brasserie Beauport,Quebec City,46.8605,-71.1930,142.00,5.5,true,EXPRESS
+ORD-5024,Cabinet Place-Ville-Marie,Montreal,45.5015,-73.5685,125.00,0.9,false,EXPRESS
+ORD-5025,Centre Commercial Carrefour,Laval,45.5705,-73.7520,215.00,4.8,false,STANDARD
+ORD-5026,Clinique Plus #26,Quebec City,46.7997,-71.2163,95.37,12.4,false,STANDARD
+ORD-5027,Epicerie Port #27,Longueuil,45.4780,-73.5331,167.88,1.2,true,STANDARD
+ORD-5028,Marche Mont-Royal #28,Montreal,45.5398,-73.5660,39.67,13.5,false,EXPRESS
+ORD-5029,Maison Soleil #29,Drummondville,45.8716,-72.5125,62.86,14.1,false,STANDARD
+ORD-5030,Labo Mont-Royal #30,Brossard,45.4931,-73.4785,179.87,13.8,false,STANDARD
+ORD-5031,Boulangerie Soleil #31,Quebec City,46.7550,-71.3099,112.37,2.1,true,EXPRESS
+ORD-5032,Labo Gourmet #32,Quebec City,46.8092,-71.2136,91.84,5.0,false,STANDARD
+ORD-5033,Fleuriste Plateau #33,Montreal,45.5552,-73.6370,135.52,16.3,false,STANDARD
+ORD-5034,Labo Prime #34,Ottawa,45.4504,-75.7248,46.25,5.8,true,EXPRESS
+ORD-5035,Maison Express #35,Quebec City,46.7734,-71.2801,265.36,10.9,true,EXPRESS
+ORD-5036,Studio Centre #36,Brossard,45.4773,-73.4750,187.97,6.5,false,EXPRESS
+ORD-5037,Labo Soleil #37,Ottawa,45.4597,-75.7332,79.12,11.5,false,EXPRESS
+ORD-5038,Boulangerie Bio #38,Brossard,45.4930,-73.4447,40.95,12.1,false,STANDARD
+ORD-5039,Epicerie Bio #39,Quebec City,46.8021,-71.2118,154.61,15.8,false,EXPRESS
+ORD-5040,Resto Fleuve #40,Montreal,45.5754,-73.5592,114.70,10.8,false,EXPRESS
+ORD-5041,Comptoir Artisan #41,Brossard,45.4795,-73.4679,38.15,5.9,true,STANDARD
+ORD-5042,Resto Express #42,Ottawa,45.3913,-75.7235,183.81,2.0,false,STANDARD
+ORD-5043,Pharmacie Prime #43,Ottawa,45.3791,-75.6977,179.30,5.0,false,EXPRESS
+ORD-5044,Epicerie Soleil #44,Brossard,45.4761,-73.4909,118.11,16.4,false,STANDARD
+ORD-5045,Fleuriste Nord #45,Montreal,45.4941,-73.5738,189.20,4.4,true,EXPRESS
+ORD-5046,Marche Sante #46,Montreal,45.5746,-73.5604,56.21,4.5,false,EXPRESS
+ORD-5047,Cafe Plateau #47,Drummondville,45.8880,-72.4859,239.65,13.5,true,EXPRESS
+ORD-5048,Atelier Bio #48,Longueuil,45.5217,-73.4821,211.05,16.3,true,EXPRESS
+ORD-5049,Comptoir Centre #49,Sherbrooke,45.3839,-71.9178,153.29,7.4,true,EXPRESS
+ORD-5050,Comptoir Bio #50,Longueuil,45.5611,-73.5000,51.00,16.5,false,STANDARD
+ORD-5051,Cafe Saint-Denis #51,Ottawa,45.3833,-75.6966,92.93,7.1,true,EXPRESS
+ORD-5052,Studio Fleuve #52,Trois-Rivieres,46.3658,-72.5602,217.02,12.3,false,STANDARD
+ORD-5053,Studio Express #53,Montreal,45.4989,-73.6486,227.08,1.8,true,EXPRESS
+ORD-5054,Traiteur Mont-Royal #54,Trois-Rivieres,46.3455,-72.5784,168.51,14.2,true,EXPRESS
+ORD-5055,Labo Express #55,Longueuil,45.5692,-73.4980,186.78,1.4,true,STANDARD
+ORD-5056,Studio Plateau #56,Laval,45.5685,-73.7047,118.75,5.0,true,STANDARD
+ORD-5057,Epicerie Saint-Denis #57,Trois-Rivieres,46.3779,-72.5823,197.64,9.6,true,STANDARD
+ORD-5058,Boulangerie Plus #58,Montreal,45.4986,-73.5835,100.78,5.3,true,EXPRESS
+ORD-5059,Comptoir Fleuve #59,Saguenay,48.4526,-71.0667,209.64,9.5,false,EXPRESS
+ORD-5060,Fleuriste Gourmet #60,Montreal,45.5729,-73.5733,77.95,5.2,true,EXPRESS
+ORD-5061,Bistro Nord #61,Sherbrooke,45.4044,-71.9129,271.40,1.6,false,STANDARD
+ORD-5062,Clinique Centre #62,Laval,45.5568,-73.6768,79.53,7.7,false,STANDARD
+ORD-5063,Bistro Saint-Denis #63,Drummondville,45.8964,-72.5086,47.26,6.6,false,STANDARD
+ORD-5064,Atelier Bio #64,Laval,45.6290,-73.6775,48.25,6.4,false,STANDARD
+ORD-5065,Resto Bio #65,Quebec City,46.8235,-71.1967,230.62,15.3,true,EXPRESS
+ORD-5066,Maison Bio #66,Montreal,45.5204,-73.6353,275.59,13.1,false,STANDARD
+ORD-5067,Comptoir Soleil #67,Montreal,45.4925,-73.5779,136.31,1.4,false,EXPRESS
+ORD-5068,Clinique Bio #68,Laval,45.6188,-73.6866,95.29,11.2,false,EXPRESS
+ORD-5069,Boulangerie Fleuve #69,Montreal,45.5456,-73.6110,290.16,9.2,false,EXPRESS
+ORD-5070,Epicerie Centre #70,Quebec City,46.8265,-71.2229,191.32,6.2,false,EXPRESS
+ORD-5071,Maison Sante #71,Laval,45.5969,-73.7421,220.16,0.8,false,STANDARD
+ORD-5072,Clinique Sante #72,Ottawa,45.3867,-75.7026,281.86,15.3,false,STANDARD
+ORD-5073,Fleuriste Port #73,Trois-Rivieres,46.3436,-72.5296,121.83,11.7,false,EXPRESS
+ORD-5074,Cafe Bio #74,Quebec City,46.8493,-71.2673,115.34,9.4,true,EXPRESS
+ORD-5075,Resto Sante #75,Quebec City,46.8173,-71.2110,151.64,4.2,false,STANDARD
+ORD-5076,Fleuriste Saint-Denis #76,Montreal,45.4843,-73.5983,200.67,6.1,false,STANDARD
+ORD-5077,Cafe Prime #77,Montreal,45.4969,-73.6523,100.92,8.3,false,EXPRESS
+ORD-5078,Resto Artisan #78,Quebec City,46.8044,-71.2045,165.05,4.6,false,EXPRESS
+ORD-5079,Pharmacie Prime #79,Ottawa,45.3767,-75.7032,83.20,15.8,false,EXPRESS
+ORD-5080,Comptoir Soleil #80,Ottawa,45.4152,-75.6618,209.57,16.3,false,STANDARD
+ORD-5081,Studio Soleil #81,Quebec City,46.8191,-71.2099,251.46,9.4,false,STANDARD
+ORD-5082,Clinique Sante #82,Montreal,45.5022,-73.5849,234.81,9.0,false,EXPRESS
+ORD-5083,Maison Mont-Royal #83,Montreal,45.5049,-73.6198,176.82,3.0,true,STANDARD
+ORD-5084,Labo Sante #84,Montreal,45.5007,-73.5665,144.85,4.0,true,STANDARD
+ORD-5085,Comptoir Artisan #85,Montreal,45.5177,-73.5653,160.58,15.6,true,EXPRESS
+ORD-5086,Bistro Port #86,Longueuil,45.5498,-73.5004,193.04,4.3,true,EXPRESS
+ORD-5087,Bistro Prime #87,Laval,45.6061,-73.7286,80.42,8.1,true,STANDARD
+ORD-5088,Cafe Plateau #88,Laval,45.5958,-73.7626,203.19,2.9,false,EXPRESS
+ORD-5089,Clinique Soleil #89,Montreal,45.5110,-73.5713,135.44,12.6,false,EXPRESS
+ORD-5090,Resto Nord #90,Montreal,45.5054,-73.5500,127.94,11.0,false,STANDARD
+ORD-5091,Pharmacie Soleil #91,Drummondville,45.8620,-72.5176,77.16,2.8,false,STANDARD
+ORD-5092,Boulangerie Centre #92,Quebec City,46.8344,-71.3165,194.06,12.5,true,STANDARD
+ORD-5093,Labo Sante #93,Quebec City,46.8250,-71.2079,271.36,6.7,false,EXPRESS
+ORD-5094,Labo Bio #94,Ottawa,45.3917,-75.6733,115.51,11.5,false,STANDARD
+ORD-5095,Studio Centre #95,Montreal,45.5052,-73.5622,55.72,11.0,true,EXPRESS
+ORD-5096,Fleuriste Saint-Denis #96,Longueuil,45.5112,-73.4658,156.15,3.2,true,STANDARD
+ORD-5097,Pharmacie Artisan #97,Quebec City,46.8247,-71.2023,157.47,13.8,false,EXPRESS
+ORD-5098,Studio Artisan #98,Trois-Rivieres,46.3253,-72.5469,230.87,9.7,false,STANDARD
+ORD-5099,Epicerie Nord #99,Laval,45.5889,-73.7331,104.40,5.2,false,STANDARD
+ORD-5100,Maison Soleil #100,Brossard,45.4384,-73.4881,142.45,9.5,true,STANDARD
+ORD-5101,Epicerie Express #101,Longueuil,45.4767,-73.5256,141.93,4.6,false,EXPRESS
+ORD-5102,Maison Mont-Royal #102,Laval,45.6347,-73.7155,128.42,7.9,false,EXPRESS
+ORD-5103,Labo Bio #103,Laval,45.6119,-73.6794,215.37,3.8,false,EXPRESS
+ORD-5104,Epicerie Fleuve #104,Brossard,45.4448,-73.4980,87.89,4.4,true,EXPRESS
+ORD-5105,Traiteur Nord #105,Montreal,45.5822,-73.5941,217.24,2.8,false,STANDARD
+ORD-5106,Traiteur Centre #106,Quebec City,46.8121,-71.2117,85.38,1.6,false,EXPRESS
+ORD-5107,Pharmacie Centre #107,Laval,45.5517,-73.7083,51.78,3.1,false,EXPRESS
+ORD-5108,Boulangerie Artisan #108,Quebec City,46.8107,-71.2073,196.93,13.0,true,STANDARD
+ORD-5109,Fleuriste Mont-Royal #109,Quebec City,46.8110,-71.2081,53.48,15.9,true,STANDARD
+ORD-5110,Studio Saint-Denis #110,Montreal,45.4839,-73.6286,179.86,3.3,false,STANDARD
+ORD-5111,Resto Gourmet #111,Montreal,45.4964,-73.5758,258.92,1.9,true,EXPRESS
+ORD-5112,Marche Centre #112,Quebec City,46.8215,-71.2185,67.50,4.3,true,EXPRESS
+ORD-5113,Boulangerie Sante #113,Montreal,45.5145,-73.5646,249.83,15.3,true,EXPRESS
+ORD-5114,Labo Saint-Denis #114,Laval,45.5695,-73.7164,150.50,10.2,false,STANDARD
+ORD-5115,Traiteur Saint-Denis #115,Montreal,45.4942,-73.5617,259.15,10.0,true,STANDARD
+ORD-5116,Cafe Gourmet #116,Quebec City,46.8204,-71.2191,171.37,7.7,true,STANDARD
+ORD-5117,Cafe Sante #117,Ottawa,45.4716,-75.6983,142.95,5.8,true,EXPRESS
+ORD-5118,Clinique Bio #118,Brossard,45.4714,-73.4770,233.45,1.4,true,EXPRESS
+ORD-5119,Atelier Plus #119,Longueuil,45.5265,-73.4562,207.02,9.3,false,EXPRESS
+ORD-5120,Maison Soleil #120,Ottawa,45.4338,-75.6664,90.31,9.4,false,EXPRESS
+ORD-5121,Clinique Mont-Royal #121,Montreal,45.5210,-73.5641,99.50,3.3,false,STANDARD
+ORD-5122,Epicerie Sante #122,Saguenay,48.4610,-71.0721,68.19,13.9,false,STANDARD
+ORD-5123,Epicerie Sante #123,Montreal,45.5668,-73.5472,100.64,9.5,false,STANDARD
+ORD-5124,Traiteur Nord #124,Sherbrooke,45.4331,-71.9109,241.03,7.3,false,STANDARD
+ORD-5125,Atelier Plateau #125,Montreal,45.5078,-73.5904,294.72,8.5,true,STANDARD
+ORD-5126,Pharmacie Artisan #126,Quebec City,46.8142,-71.2113,120.70,3.8,false,STANDARD
+ORD-5127,Traiteur Gourmet #127,Ottawa,45.3698,-75.6681,219.24,13.5,false,STANDARD
+ORD-5128,Studio Centre #128,Saguenay,48.4276,-71.1060,167.09,10.1,false,STANDARD
+ORD-5129,Boulangerie Plateau #129,Brossard,45.4570,-73.4544,143.36,11.1,true,STANDARD
+ORD-5130,Fleuriste Sante #130,Quebec City,46.8101,-71.2218,122.44,11.4,false,STANDARD
+ORD-5131,Pharmacie Sante #131,Sherbrooke,45.4030,-71.8897,196.69,4.5,false,EXPRESS
+ORD-5132,Bistro Nord #132,Montreal,45.5212,-73.5586,218.90,2.4,true,EXPRESS
+ORD-5133,Marche Fleuve #133,Laval,45.5501,-73.7327,148.69,4.6,false,STANDARD
+ORD-5134,Fleuriste Saint-Denis #134,Montreal,45.5420,-73.6129,213.57,8.6,false,EXPRESS
+ORD-5135,Atelier Plus #135,Longueuil,45.5417,-73.4651,157.57,5.3,false,EXPRESS
+ORD-5136,Clinique Mont-Royal #136,Montreal,45.5808,-73.5791,155.41,5.5,false,STANDARD
+ORD-5137,Bistro Plus #137,Laval,45.5773,-73.7384,217.71,1.1,false,EXPRESS
+ORD-5138,Resto Bio #138,Sherbrooke,45.4263,-71.8551,272.03,12.5,false,STANDARD
+ORD-5139,Fleuriste Artisan #139,Montreal,45.5632,-73.6309,86.86,4.7,false,STANDARD
+ORD-5140,Marche Centre #140,Montreal,45.4895,-73.5634,48.13,13.2,true,EXPRESS
+ORD-5141,Epicerie Prime #141,Trois-Rivieres,46.3291,-72.5498,89.60,13.1,false,STANDARD
+ORD-5142,Resto Centre #142,Montreal,45.4931,-73.5545,280.66,16.0,true,STANDARD
+ORD-5143,Traiteur Bio #143,Longueuil,45.4825,-73.4796,95.98,11.4,false,EXPRESS
+ORD-5144,Boulangerie Plus #144,Quebec City,46.8015,-71.2130,105.97,2.7,true,STANDARD
+ORD-5145,Atelier Prime #145,Laval,45.6025,-73.7316,211.43,8.2,false,STANDARD
+ORD-5146,Bistro Nord #146,Quebec City,46.8171,-71.2062,157.32,11.8,false,EXPRESS
+ORD-5147,Maison Sante #147,Laval,45.5893,-73.7563,266.03,2.9,false,STANDARD
+ORD-5148,Cafe Saint-Denis #148,Drummondville,45.8773,-72.4670,77.71,7.3,true,STANDARD
+ORD-5149,Epicerie Prime #149,Montreal,45.4993,-73.5700,282.29,14.2,true,STANDARD
+ORD-5150,Fleuriste Mont-Royal #150,Saguenay,48.4167,-71.0771,86.78,2.7,false,STANDARD
+ORD-5151,Clinique Artisan #151,Quebec City,46.8157,-71.2234,240.21,4.6,true,STANDARD
+ORD-5152,Bistro Saint-Denis #152,Ottawa,45.3878,-75.7262,261.51,6.0,true,STANDARD
+ORD-5153,Bistro Plateau #153,Sherbrooke,45.3756,-71.9226,102.42,3.5,false,EXPRESS
+ORD-5154,Maison Centre #154,Ottawa,45.3912,-75.7144,82.78,1.6,false,STANDARD
+ORD-5155,Resto Prime #155,Longueuil,45.5528,-73.5037,66.03,8.7,false,EXPRESS
+ORD-5156,Fleuriste Centre #156,Sherbrooke,45.4057,-71.8964,285.75,1.8,false,STANDARD
+ORD-5157,Fleuriste Plus #157,Brossard,45.4887,-73.4999,58.76,10.4,true,EXPRESS
+ORD-5158,Maison Centre #158,Quebec City,46.8081,-71.1962,174.35,7.9,false,EXPRESS
+ORD-5159,Atelier Artisan #159,Sherbrooke,45.4161,-71.8715,223.26,4.2,false,EXPRESS
+ORD-5160,Comptoir Soleil #160,Longueuil,45.5166,-73.5455,147.68,11.2,true,EXPRESS
+ORD-5161,Labo Express #161,Montreal,45.5159,-73.5826,62.82,12.4,false,STANDARD
+ORD-5162,Bistro Saint-Denis #162,Quebec City,46.8178,-71.2125,262.52,15.6,false,STANDARD
+ORD-5163,Traiteur Express #163,Quebec City,46.8088,-71.2078,92.67,11.1,true,EXPRESS
+ORD-5164,Labo Gourmet #164,Laval,45.6136,-73.7133,245.46,14.1,false,STANDARD
+ORD-5165,Boulangerie Prime #165,Quebec City,46.7997,-71.1980,251.17,5.0,true,STANDARD
+ORD-5166,Bistro Centre #166,Laval,45.5455,-73.6867,183.54,7.1,true,STANDARD
+ORD-5167,Labo Plus #167,Ottawa,45.3887,-75.7038,125.61,6.6,false,STANDARD
+ORD-5168,Studio Plus #168,Montreal,45.4879,-73.5803,196.78,11.4,true,STANDARD
+ORD-5169,Studio Express #169,Longueuil,45.5023,-73.4795,67.25,7.5,true,STANDARD
+ORD-5170,Marche Bio #170,Quebec City,46.7550,-71.2915,192.03,0.9,true,EXPRESS
+ORD-5171,Epicerie Express #171,Montreal,45.5111,-73.6541,229.98,3.6,false,STANDARD
+ORD-5172,Traiteur Plateau #172,Ottawa,45.4537,-75.7421,259.47,1.5,true,STANDARD
+ORD-5173,Resto Plus #173,Quebec City,46.8151,-71.2041,145.35,2.6,true,EXPRESS
+ORD-5174,Clinique Port #174,Longueuil,45.5440,-73.5188,150.23,2.5,false,EXPRESS
+ORD-5175,Pharmacie Prime #175,Sherbrooke,45.4237,-71.9153,238.23,2.0,false,STANDARD
+ORD-5176,Marche Plus #176,Ottawa,45.4036,-75.6446,203.88,3.1,true,EXPRESS
+ORD-5177,Labo Soleil #177,Montreal,45.5133,-73.5833,282.48,10.7,false,STANDARD
+ORD-5178,Studio Centre #178,Quebec City,46.8470,-71.2643,291.54,5.9,false,EXPRESS
+ORD-5179,Bistro Nord #179,Longueuil,45.5381,-73.4754,189.99,6.3,true,STANDARD
+ORD-5180,Labo Express #180,Laval,45.5708,-73.7070,289.18,2.2,false,EXPRESS
+ORD-5181,Epicerie Fleuve #181,Drummondville,45.8997,-72.5161,271.63,9.8,true,STANDARD
+ORD-5182,Bistro Mont-Royal #182,Drummondville,45.8795,-72.4622,253.21,16.2,true,STANDARD
+ORD-5183,Resto Plateau #183,Quebec City,46.8590,-71.2774,194.72,6.5,false,STANDARD
+ORD-5184,Boulangerie Sante #184,Quebec City,46.7558,-71.2656,124.00,6.0,false,STANDARD
+ORD-5185,Boulangerie Gourmet #185,Sherbrooke,45.4412,-71.8848,76.65,2.1,false,STANDARD
+ORD-5186,Traiteur Fleuve #186,Quebec City,46.7931,-71.2695,279.07,5.7,false,STANDARD
+ORD-5187,Atelier Nord #187,Quebec City,46.8412,-71.2537,214.15,9.1,false,STANDARD
+ORD-5188,Clinique Saint-Denis #188,Laval,45.5612,-73.7457,281.55,8.4,true,EXPRESS
+ORD-5189,Resto Plus #189,Ottawa,45.3761,-75.6652,252.63,14.7,true,EXPRESS
+ORD-5190,Studio Nord #190,Montreal,45.4996,-73.5802,251.66,12.9,false,EXPRESS
+ORD-5191,Epicerie Mont-Royal #191,Longueuil,45.5426,-73.5312,152.16,5.3,false,EXPRESS
+ORD-5192,Studio Bio #192,Laval,45.6178,-73.7228,252.62,6.6,false,STANDARD
+ORD-5193,Boulangerie Nord #193,Montreal,45.5170,-73.5970,286.33,13.6,false,EXPRESS
+ORD-5194,Resto Fleuve #194,Quebec City,46.8235,-71.2085,64.37,14.1,false,EXPRESS
+ORD-5195,Atelier Prime #195,Montreal,45.5746,-73.6388,150.43,15.7,true,STANDARD
+ORD-5196,Comptoir Centre #196,Montreal,45.4879,-73.5679,98.59,16.4,true,EXPRESS
+ORD-5197,Marche Bio #197,Ottawa,45.4365,-75.6629,73.36,5.3,false,STANDARD
+ORD-5198,Maison Plus #198,Quebec City,46.7993,-71.3344,58.36,4.8,false,STANDARD
+ORD-5199,Studio Centre #199,Brossard,45.4328,-73.4848,115.40,1.5,false,STANDARD
+ORD-5200,Cafe Nord #200,Montreal,45.5186,-73.5645,42.22,8.9,true,EXPRESS
+ORD-5201,Epicerie Express #201,Quebec City,46.8057,-71.2123,208.74,2.1,false,EXPRESS
+ORD-5202,Boulangerie Sante #202,Brossard,45.4942,-73.4662,138.35,8.2,false,STANDARD
+ORD-5203,Atelier Fleuve #203,Montreal,45.5144,-73.5736,226.37,10.7,false,STANDARD
+ORD-5204,Fleuriste Fleuve #204,Montreal,45.5057,-73.5567,83.00,13.0,false,STANDARD
+ORD-5205,Bistro Plateau #205,Ottawa,45.3719,-75.6646,155.62,5.4,true,EXPRESS
+ORD-5206,Atelier Artisan #206,Trois-Rivieres,46.3442,-72.5039,177.56,4.8,false,EXPRESS
+ORD-5207,Comptoir Port #207,Ottawa,45.4602,-75.7135,69.99,6.6,false,STANDARD
+ORD-5208,Cafe Centre #208,Laval,45.5618,-73.7027,132.41,13.3,true,EXPRESS
+ORD-5209,Studio Plus #209,Longueuil,45.5745,-73.5370,113.50,2.4,true,EXPRESS
+ORD-5210,Cafe Saint-Denis #210,Quebec City,46.7683,-71.2862,152.91,12.2,false,STANDARD
+ORD-5211,Marche Nord #211,Quebec City,46.8212,-71.2224,210.49,7.2,false,STANDARD
+ORD-5212,Cafe Plus #212,Montreal,45.5079,-73.5579,46.94,1.9,false,EXPRESS
+ORD-5213,Atelier Port #213,Montreal,45.4915,-73.5698,133.34,7.8,true,EXPRESS
+ORD-5214,Clinique Saint-Denis #214,Laval,45.5701,-73.6786,44.66,3.7,false,STANDARD
+ORD-5215,Marche Artisan #215,Ottawa,45.4424,-75.7264,195.25,11.7,false,EXPRESS
+ORD-5216,Fleuriste Plateau #216,Montreal,45.4922,-73.5603,294.30,13.5,false,STANDARD
+ORD-5217,Marche Bio #217,Quebec City,46.8105,-71.3031,115.09,3.3,false,STANDARD
+ORD-5218,Labo Plateau #218,Laval,45.5652,-73.6763,241.56,4.5,false,EXPRESS
+ORD-5219,Studio Express #219,Longueuil,45.5733,-73.5420,265.25,1.8,true,STANDARD
+ORD-5220,Epicerie Plateau #220,Longueuil,45.5159,-73.4975,70.21,5.8,true,STANDARD
+ORD-5221,Traiteur Nord #221,Montreal,45.5158,-73.5662,189.06,12.9,true,EXPRESS
+ORD-5222,Epicerie Prime #222,Ottawa,45.4220,-75.7165,79.63,15.5,true,STANDARD
+ORD-5223,Clinique Express #223,Montreal,45.4837,-73.6334,283.78,5.1,false,STANDARD
+ORD-5224,Comptoir Plus #224,Quebec City,46.8156,-71.2077,82.00,10.6,false,EXPRESS
+ORD-5225,Labo Port #225,Montreal,45.5171,-73.5831,281.78,12.9,true,EXPRESS
+ORD-5226,Resto Gourmet #226,Quebec City,46.7998,-71.1991,178.21,10.9,true,EXPRESS
+ORD-5227,Marche Plateau #227,Longueuil,45.5204,-73.4861,78.63,7.3,false,EXPRESS
+ORD-5228,Clinique Plateau #228,Sherbrooke,45.3895,-71.8540,126.76,7.1,false,STANDARD
+ORD-5229,Cafe Mont-Royal #229,Montreal,45.4885,-73.6055,74.21,1.6,false,STANDARD
+ORD-5230,Epicerie Soleil #230,Drummondville,45.9112,-72.4621,277.97,12.1,true,EXPRESS
+ORD-5231,Atelier Nord #231,Brossard,45.4466,-73.5034,280.92,8.7,false,EXPRESS
+ORD-5232,Cafe Fleuve #232,Montreal,45.5038,-73.5542,206.14,8.2,false,STANDARD
+ORD-5233,Epicerie Saint-Denis #233,Sherbrooke,45.4222,-71.8719,132.05,7.1,false,EXPRESS
+ORD-5234,Clinique Port #234,Montreal,45.5042,-73.5585,109.89,16.3,false,EXPRESS
+ORD-5235,Bistro Nord #235,Laval,45.6338,-73.7148,131.96,3.1,false,STANDARD
+ORD-5236,Comptoir Plus #236,Montreal,45.5117,-73.5571,171.47,3.1,false,EXPRESS
+ORD-5237,Studio Sante #237,Laval,45.5804,-73.7095,254.55,10.1,false,STANDARD
+ORD-5238,Comptoir Sante #238,Quebec City,46.8123,-71.2235,123.13,2.5,false,EXPRESS
+ORD-5239,Pharmacie Sante #239,Sherbrooke,45.4143,-71.8852,106.24,11.1,false,STANDARD
+ORD-5240,Pharmacie Nord #240,Montreal,45.5033,-73.5671,223.34,13.0,true,STANDARD
+ORD-5241,Epicerie Bio #241,Quebec City,46.8186,-71.2187,151.35,7.4,false,EXPRESS
+ORD-5242,Fleuriste Soleil #242,Quebec City,46.8122,-71.2002,224.94,11.9,false,STANDARD
+ORD-5243,Maison Gourmet #243,Brossard,45.4470,-73.4929,272.42,6.2,false,STANDARD
+ORD-5244,Boulangerie Bio #244,Quebec City,46.8184,-71.2069,87.41,4.7,false,EXPRESS
+ORD-5245,Boulangerie Saint-Denis #245,Montreal,45.4978,-73.5775,119.48,6.3,false,STANDARD
+ORD-5246,Boulangerie Nord #246,Montreal,45.5104,-73.5723,289.90,13.6,false,STANDARD
+ORD-5247,Epicerie Saint-Denis #247,Montreal,45.5536,-73.6169,151.69,4.8,false,EXPRESS
+ORD-5248,Epicerie Mont-Royal #248,Trois-Rivieres,46.3587,-72.5720,196.23,10.0,true,STANDARD
+ORD-5249,Epicerie Prime #249,Quebec City,46.8005,-71.2124,222.36,2.4,false,EXPRESS
+ORD-5250,Boulangerie Gourmet #250,Montreal,45.5095,-73.5543,160.25,11.0,false,EXPRESS
+ORD-5251,Comptoir Fleuve #251,Montreal,45.5137,-73.5625,97.68,12.4,false,EXPRESS
+ORD-5252,Maison Artisan #252,Longueuil,45.5588,-73.4616,47.34,13.9,false,EXPRESS
+ORD-5253,Fleuriste Express #253,Trois-Rivieres,46.3731,-72.5823,183.97,2.5,false,STANDARD
+ORD-5254,Maison Soleil #254,Brossard,45.4872,-73.4956,167.58,5.1,false,EXPRESS
+ORD-5255,Labo Artisan #255,Quebec City,46.8290,-71.3335,124.64,5.4,false,EXPRESS
+ORD-5256,Studio Plateau #256,Quebec City,46.8104,-71.2120,122.28,7.1,true,STANDARD
+ORD-5257,Labo Nord #257,Drummondville,45.8485,-72.4921,152.81,5.0,true,STANDARD
+ORD-5258,Comptoir Prime #258,Montreal,45.5146,-73.6290,209.62,8.1,true,STANDARD
+ORD-5259,Marche Soleil #259,Sherbrooke,45.4256,-71.8778,202.15,15.6,false,EXPRESS
+ORD-5260,Fleuriste Artisan #260,Montreal,45.5129,-73.5642,144.87,9.4,false,EXPRESS
+ORD-5261,Clinique Prime #261,Montreal,45.5022,-73.5720,262.40,2.1,false,STANDARD
+ORD-5262,Epicerie Soleil #262,Quebec City,46.8007,-71.2087,167.91,9.8,true,EXPRESS
+ORD-5263,Epicerie Port #263,Montreal,45.4934,-73.5650,61.37,8.8,false,EXPRESS
+ORD-5264,Maison Mont-Royal #264,Longueuil,45.4808,-73.5088,245.38,12.2,true,STANDARD
+ORD-5265,Comptoir Soleil #265,Quebec City,46.8003,-71.2144,54.39,16.4,false,EXPRESS
+ORD-5266,Comptoir Port #266,Montreal,45.5007,-73.5583,234.82,16.2,false,EXPRESS
+ORD-5267,Traiteur Plateau #267,Longueuil,45.5667,-73.5173,58.62,15.9,false,EXPRESS
+ORD-5268,Boulangerie Soleil #268,Montreal,45.5217,-73.5718,70.73,16.2,false,STANDARD
+ORD-5269,Comptoir Prime #269,Quebec City,46.8099,-71.2765,249.60,4.7,true,EXPRESS
+ORD-5270,Pharmacie Centre #270,Quebec City,46.7624,-71.2460,145.74,12.8,false,EXPRESS
+ORD-5271,Pharmacie Express #271,Montreal,45.4872,-73.5645,218.74,1.6,false,EXPRESS
+ORD-5272,Atelier Plus #272,Montreal,45.5700,-73.6488,167.50,5.3,false,STANDARD
+ORD-5273,Boulangerie Saint-Denis #273,Quebec City,46.8178,-71.2150,115.55,3.0,false,EXPRESS
+ORD-5274,Atelier Gourmet #274,Montreal,45.5201,-73.5543,272.28,10.6,true,EXPRESS
+ORD-5275,Studio Mont-Royal #275,Quebec City,46.8364,-71.2999,145.00,3.1,false,STANDARD
+ORD-5276,Epicerie Express #276,Sherbrooke,45.3881,-71.8764,245.08,15.2,false,STANDARD
+ORD-5277,Maison Artisan #277,Montreal,45.4947,-73.5787,204.20,15.3,false,EXPRESS
+ORD-5278,Maison Gourmet #278,Montreal,45.5045,-73.5809,192.95,14.5,true,STANDARD
+ORD-5279,Maison Centre #279,Quebec City,46.8124,-71.1997,123.57,15.8,true,STANDARD
+ORD-5280,Atelier Bio #280,Ottawa,45.4480,-75.6494,216.78,11.8,false,EXPRESS
+ORD-5281,Resto Sante #281,Montreal,45.5263,-73.5836,117.26,6.4,false,STANDARD
+ORD-5282,Marche Nord #282,Longueuil,45.5590,-73.4636,133.27,7.3,false,EXPRESS
+ORD-5283,Traiteur Mont-Royal #283,Montreal,45.5778,-73.5913,145.32,3.2,true,EXPRESS
+ORD-5284,Studio Soleil #284,Brossard,45.4708,-73.4571,104.13,13.7,false,STANDARD
+ORD-5285,Fleuriste Nord #285,Montreal,45.5624,-73.6364,223.12,8.5,false,STANDARD
+ORD-5286,Fleuriste Mont-Royal #286,Brossard,45.4837,-73.4998,248.22,1.6,true,EXPRESS
+ORD-5287,Comptoir Soleil #287,Montreal,45.4914,-73.5781,155.19,1.7,false,STANDARD
+ORD-5288,Boulangerie Nord #288,Quebec City,46.7517,-71.2765,143.71,1.1,false,STANDARD
+ORD-5289,Pharmacie Mont-Royal #289,Brossard,45.4739,-73.4749,279.51,3.6,false,STANDARD
+ORD-5290,Pharmacie Sante #290,Quebec City,46.8061,-71.2141,242.30,2.0,false,EXPRESS
+ORD-5291,Cafe Port #291,Montreal,45.5502,-73.5617,206.01,14.3,false,EXPRESS
+ORD-5292,Labo Artisan #292,Quebec City,46.8006,-71.2237,82.05,8.6,false,STANDARD
+ORD-5293,Boulangerie Nord #293,Saguenay,48.4596,-71.0355,97.05,14.9,false,STANDARD
+ORD-5294,Bistro Mont-Royal #294,Trois-Rivieres,46.3578,-72.5606,177.56,11.1,true,STANDARD
+ORD-5295,Traiteur Artisan #295,Quebec City,46.8201,-71.2040,140.36,2.0,true,EXPRESS
+ORD-5296,Epicerie Sante #296,Laval,45.6257,-73.7351,232.19,3.0,false,STANDARD
+ORD-5297,Cafe Bio #297,Saguenay,48.3923,-71.0740,253.54,6.1,false,STANDARD
+ORD-5298,Marche Gourmet #298,Laval,45.6021,-73.6945,153.79,4.4,false,EXPRESS
+ORD-5299,Cafe Sante #299,Quebec City,46.8096,-71.2024,113.91,4.7,true,EXPRESS
+ORD-5300,Resto Saint-Denis #300,Ottawa,45.3820,-75.7071,130.70,2.2,false,EXPRESS
+ORD-5301,Epicerie Centre #301,Montreal,45.4891,-73.5705,181.15,8.8,true,EXPRESS
+ORD-5302,Epicerie Prime #302,Quebec City,46.8210,-71.1998,41.17,7.3,false,STANDARD
+ORD-5303,Marche Centre #303,Saguenay,48.4074,-71.0673,214.13,3.5,true,STANDARD
+ORD-5304,Studio Plus #304,Montreal,45.5054,-73.6220,239.15,6.5,false,STANDARD
+ORD-5305,Traiteur Plateau #305,Quebec City,46.8118,-71.2202,39.74,7.0,false,EXPRESS
+ORD-5306,Maison Mont-Royal #306,Longueuil,45.5181,-73.4726,205.32,10.1,true,STANDARD
+ORD-5307,Resto Mont-Royal #307,Longueuil,45.4928,-73.5152,120.02,12.3,false,STANDARD
+ORD-5308,Marche Gourmet #308,Laval,45.5702,-73.6943,131.81,15.4,true,STANDARD
+ORD-5309,Clinique Artisan #309,Ottawa,45.3680,-75.6700,280.34,4.1,false,STANDARD
+ORD-5310,Cafe Bio #310,Ottawa,45.4525,-75.6760,73.77,5.6,true,EXPRESS
+ORD-5311,Cafe Express #311,Laval,45.5854,-73.7112,187.64,9.2,false,STANDARD
+ORD-5312,Pharmacie Gourmet #312,Montreal,45.5209,-73.5607,246.76,10.1,false,EXPRESS
+ORD-5313,Atelier Bio #313,Quebec City,46.7683,-71.2676,182.75,10.9,false,STANDARD
+ORD-5314,Studio Plateau #314,Longueuil,45.4761,-73.5291,169.24,8.9,false,STANDARD
+ORD-5315,Cafe Prime #315,Laval,45.6145,-73.7120,166.62,6.2,true,EXPRESS
+ORD-5316,Studio Plateau #316,Drummondville,45.8561,-72.4532,74.41,5.7,false,EXPRESS
+ORD-5317,Traiteur Plateau #317,Longueuil,45.5188,-73.4853,119.96,5.5,false,EXPRESS
+ORD-5318,Epicerie Port #318,Quebec City,46.8245,-71.3169,290.86,4.6,true,EXPRESS
+ORD-5319,Labo Prime #319,Drummondville,45.8642,-72.4906,85.40,10.9,false,EXPRESS
+ORD-5320,Clinique Plus #320,Montreal,45.5401,-73.6122,219.12,4.0,false,STANDARD
+ORD-5321,Epicerie Gourmet #321,Montreal,45.5174,-73.5793,121.78,8.0,true,STANDARD
+ORD-5322,Fleuriste Sante #322,Laval,45.5800,-73.7297,67.36,6.3,false,EXPRESS
+ORD-5323,Atelier Sante #323,Ottawa,45.4661,-75.6851,210.73,5.7,true,EXPRESS
+ORD-5324,Comptoir Gourmet #324,Montreal,45.5000,-73.5645,185.73,7.4,false,EXPRESS
+ORD-5325,Traiteur Plateau #325,Trois-Rivieres,46.3169,-72.5697,112.23,3.7,false,STANDARD
+ORD-5326,Studio Port #326,Drummondville,45.8819,-72.5053,136.67,9.6,false,STANDARD
+ORD-5327,Pharmacie Express #327,Quebec City,46.7988,-71.3166,183.31,13.3,true,EXPRESS
+ORD-5328,Boulangerie Bio #328,Montreal,45.5609,-73.5928,236.54,8.6,false,STANDARD
+ORD-5329,Cafe Centre #329,Brossard,45.4944,-73.4671,232.49,12.7,false,EXPRESS
+ORD-5330,Clinique Soleil #330,Ottawa,45.4369,-75.7228,262.83,1.3,true,STANDARD
+ORD-5331,Labo Gourmet #331,Sherbrooke,45.3734,-71.8680,91.94,12.4,false,STANDARD
+ORD-5332,Labo Express #332,Longueuil,45.5366,-73.4765,247.08,13.4,false,STANDARD
+ORD-5333,Traiteur Centre #333,Montreal,45.5827,-73.6228,185.19,15.8,false,STANDARD
+ORD-5334,Marche Mont-Royal #334,Montreal,45.5130,-73.5712,53.24,5.2,false,STANDARD
+ORD-5335,Fleuriste Port #335,Montreal,45.4976,-73.5771,254.79,7.0,true,STANDARD
+ORD-5336,Comptoir Plateau #336,Laval,45.5518,-73.6935,235.60,7.1,false,STANDARD
+ORD-5337,Fleuriste Gourmet #337,Longueuil,45.5238,-73.4968,261.31,14.1,true,STANDARD
+ORD-5338,Atelier Artisan #338,Quebec City,46.8435,-71.2475,140.21,16.0,false,STANDARD
+ORD-5339,Bistro Centre #339,Montreal,45.5352,-73.6406,257.07,13.2,false,STANDARD
+ORD-5340,Cafe Mont-Royal #340,Quebec City,46.8224,-71.2235,276.86,3.3,false,STANDARD
+ORD-5341,Atelier Saint-Denis #341,Saguenay,48.4608,-71.0384,115.58,14.5,false,EXPRESS
+ORD-5342,Cafe Gourmet #342,Montreal,45.5099,-73.5626,51.31,10.6,false,STANDARD
+ORD-5343,Bistro Sante #343,Montreal,45.4894,-73.5783,58.03,10.1,false,EXPRESS
+ORD-5344,Resto Centre #344,Laval,45.5559,-73.6876,216.37,8.3,true,EXPRESS
+ORD-5345,Fleuriste Fleuve #345,Montreal,45.4992,-73.5752,136.36,13.6,false,STANDARD
+ORD-5346,Comptoir Port #346,Montreal,45.5063,-73.5640,80.18,6.3,true,STANDARD
+ORD-5347,Atelier Port #347,Quebec City,46.8114,-71.2179,268.42,3.0,true,STANDARD
+ORD-5348,Resto Sante #348,Laval,45.5576,-73.7401,59.65,9.5,false,STANDARD
+ORD-5349,Fleuriste Nord #349,Montreal,45.5165,-73.5545,90.80,10.3,true,EXPRESS
+ORD-5350,Comptoir Nord #350,Ottawa,45.4523,-75.7237,137.17,4.6,false,EXPRESS
