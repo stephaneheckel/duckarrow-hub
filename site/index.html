@@ -167,6 +167,20 @@
       padding: 16px; font-size: 13px; line-height: 1.6; white-space: pre-wrap;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #cbd5e1;
     }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .tab-btn {
+      padding: 7px 14px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active { background: rgba(56, 189, 248, 0.16); border-color: var(--accent); color: var(--accent); }
+    .code-row {
+      display: flex; gap: 8px; align-items: center; margin: 8px 0 14px;
+    }
+    .code-block {
+      background: #0a0f18; border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px; color: #93c5fd; white-space: pre; overflow-x: auto; line-height: 1.5;
+    }
     footer {
       max-width: 1240px; margin: 0 auto; padding: 20px 24px 40px;
       border-top: 1px solid var(--border); color: var(--muted); font-size: 12px;
@@ -185,6 +199,7 @@
         </div>
       </div>
       <div class="nav-actions">
+        <button class="btn btn-green" id="openInstallBtn" type="button">Install DuckArrow</button>
         <a class="btn btn-primary" id="submitBtn" href="https://github.com/stephaneheckel/duckarrow-hub/pulls" target="_blank" rel="noopener">+ Submit a Workflow</a>
       </div>
     </div>
@@ -231,6 +246,73 @@
         Contains executable code (Python/Shell/custom plugin) — review scripts before running.
       </div>
       <div id="mReadme" class="readme-box">Loading README…</div>
+    </div>
+  </div>
+
+  <div id="installBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3>Install DuckArrow Data Studio</h3>
+          <div style="color: var(--muted); font-size: 13px; margin-top: 4px;">Zero Go or Node.js required — pick your platform below.</div>
+        </div>
+        <button class="btn" id="iClose">Close</button>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" data-itab="win11">Windows 11 Desktop</button>
+        <button class="tab-btn" data-itab="wsl">WSL 2 / Linux</button>
+        <button class="tab-btn" data-itab="coolify">Coolify / Docker</button>
+      </div>
+
+      <div id="itab-win11">
+        <p style="margin:0 0 12px; color:var(--muted); font-size:13px;">Native Windows 11 Desktop app + CLI + plugins + DuckDB bundled (zero Docker, zero WSL, no admin required).</p>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+          <a class="btn btn-green" href="https://github.com/stephaneheckel/duckarrow-hub/releases/latest/download/DuckArrow-Setup.exe">Download DuckArrow-Setup.exe</a>
+          <a class="btn" href="https://github.com/stephaneheckel/duckarrow-hub/releases/latest/download/duckarrow-windows-amd64.zip">Portable ZIP (amd64)</a>
+          <a class="btn" href="https://github.com/stephaneheckel/duckarrow-hub/releases/latest" target="_blank" rel="noopener">All Releases &amp; SHA256SUMS</a>
+        </div>
+        <div style="font-size:12px; color:var(--muted); font-weight:600;">Or 1-line PowerShell installer (SHA-256 verified):</div>
+        <div class="code-row">
+          <code class="cli-cmd" id="cmdWinPs">irm https://stephaneheckel.github.io/duckarrow-hub/install.ps1 | iex</code>
+          <button class="btn copy-btn" data-target="cmdWinPs">Copy</button>
+        </div>
+      </div>
+
+      <div id="itab-wsl" style="display:none;">
+        <p style="margin:0 0 10px; color:var(--muted); font-size:13px;"><strong>Inside WSL 2 (Ubuntu/Debian) or Linux:</strong> Automatically uses Docker if running, otherwise installs native Linux binaries + DuckDB on <code>http://localhost:8080</code>.</p>
+        <div class="code-row">
+          <code class="cli-cmd" id="cmdWslSh">curl -fsSL https://stephaneheckel.github.io/duckarrow-hub/install.sh | bash</code>
+          <button class="btn copy-btn" data-target="cmdWslSh">Copy</button>
+        </div>
+        <p style="margin:12px 0 6px; color:var(--muted); font-size:13px;"><strong>Fresh Windows 11 PC without WSL yet?</strong> Run in Windows PowerShell (installs Ubuntu WSL 2 if missing, then launches DuckArrow):</p>
+        <div class="code-row">
+          <code class="cli-cmd" id="cmdWslBoot">irm https://stephaneheckel.github.io/duckarrow-hub/install-wsl.ps1 | iex</code>
+          <button class="btn copy-btn" data-target="cmdWslBoot">Copy</button>
+        </div>
+      </div>
+
+      <div id="itab-coolify" style="display:none;">
+        <p style="margin:0 0 10px; color:var(--muted); font-size:13px;">Pre-built multi-arch (<code>linux/amd64</code> + <code>linux/arm64</code>) image with DuckDB, <code>quack</code>, <code>iceberg</code>, <code>httpfs</code>, <code>sqlite</code>, Python 3 &amp; <code>uv</code>:</p>
+        <div class="code-row">
+          <code class="cli-cmd" id="cmdDockerRun">docker run -d --name duckarrow -p 8080:8080 -v duckarrow_workspace:/workspace ghcr.io/stephaneheckel/duckarrow-data-studio:latest</code>
+          <button class="btn copy-btn" data-target="cmdDockerRun">Copy</button>
+        </div>
+        <div style="font-size:12px; color:var(--muted); font-weight:600; margin-bottom:6px;">Coolify / Docker Compose:</div>
+        <pre class="code-block" id="cmdCompose">services:
+  duckarrow:
+    image: ghcr.io/stephaneheckel/duckarrow-data-studio:latest
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - DUCKARROW_ENV=dev
+      - DUCKARROW_AUTH_TOKEN=${DUCKARROW_AUTH_TOKEN:-change_me}
+    volumes:
+      - duckarrow_workspace:/workspace
+volumes:
+  duckarrow_workspace:</pre>
+        <button class="btn copy-btn" data-target="cmdCompose" style="margin-top:8px;">Copy docker-compose.yml</button>
+      </div>
     </div>
   </div>
 
@@ -358,6 +440,27 @@
 
     $("mClose").onclick = () => $("modalBackdrop").classList.remove("open");
     $("modalBackdrop").onclick = (e) => { if (e.target === $("modalBackdrop")) $("modalBackdrop").classList.remove("open"); };
+    $("openInstallBtn").onclick = () => $("installBackdrop").classList.add("open");
+    $("iClose").onclick = () => $("installBackdrop").classList.remove("open");
+    $("installBackdrop").onclick = (e) => { if (e.target === $("installBackdrop")) $("installBackdrop").classList.remove("open"); };
+    document.querySelectorAll("[data-itab]").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll("[data-itab]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        ["win11", "wsl", "coolify"].forEach((k) => {
+          $("itab-" + k).style.display = btn.dataset.itab === k ? "block" : "none";
+        });
+      };
+    });
+    document.querySelectorAll(".copy-btn").forEach((btn) => {
+      btn.onclick = () => {
+        const txt = $(btn.dataset.target).textContent;
+        navigator.clipboard.writeText(txt);
+        const orig = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => btn.textContent = orig, 1400);
+      };
+    });
     $("search").oninput = renderGrid;
 
     fetch("./index.json")
