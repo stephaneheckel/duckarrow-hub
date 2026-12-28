@@ -1,0 +1,19 @@
+schema_version: 1
+id: delivery_hub_dispatch_spatial
+name: Same-Day Delivery Hub Dispatch (Spatial + Excel)
+version: 1.0.0
+author: DATANOSCO
+author_handle: stephaneheckel
+license: MIT
+category: General
+tags:
+    - duckdb
+offline_ready: true
+min_duckarrow_version: 1.0.0
+summary: '1. Eligibility: Cold-chain orders only match refrigerated hubs (has_cold_chain = true).'
+entrypoints:
+    - workflows/delivery_hub_dispatch_spatial.etl.json
+security:
+    contains_python: false
+    contains_shell: false
+    contains_custom_plugins: false
