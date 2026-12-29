@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "id": "iceberg_cloudflare_demo",
+  "name": "Apache Iceberg Live Certification (Cloudflare R2)",
+  "description": "End-to-end live verification of ICEBERG_WRITE (replace, append, insert_new, upsert, overwrite_partitions) and ICEBERG_QUERY against the iceberg_cloudflare R2 Data Catalog connection.",
+  "nodes": [
+    {
+      "id": "seed_replace",
+      "name": "1. Seed Initial Batch (3 rows)",
+      "type": "DUCKDB_SQL",
+      "x": 60,
+      "y": 80,
+      "config": {
+        "sql": "SELECT * FROM (VALUES (1, '2026-12-23', 100.0, 'init'), (2, '2026-12-23', 200.0, 'init'), (3, '2026-12-23', 300.0, 'init')) AS t(id, sale_date, amount, status)"
+      }
+    },
+    {
+      "id": "write_replace",
+      "name": "2. Iceberg Replace (3 rows)",
+      "type": "ICEBERG_WRITE",
+      "x": 380,
+      "y": 80,
+      "config": {
+        "connection_id": "iceberg_cloudflare",
+        "namespace": "duckarrow_demo",
+        "table_name": "orders_eval",
+        "write_mode": "replace"
+      }
+    },
+    {
+      "id": "seed_append",
+      "name": "3. Seed Append Batch (2 rows)",
+      "type": "DUCKDB_SQL",
+      "x": 700,
+      "y": 80,
+      "config": {
+        "sql": "SELECT * FROM (VALUES (4, '2026-12-24', 400.0, 'appended'), (5, '2026-12-24', 500.0, 'appended')) AS t(id, sale_date, amount, status)"
+      }
+    },
+    {
+      "id": "write_append",
+      "name": "4. Iceberg Append (+2 rows)",
+      "type": "ICEBERG_WRITE",
+      "x": 1020,
+      "y": 80,
+      "config": {
+        "connection_id": "iceberg_cloudflare",
+        "namespace": "duckarrow_demo",
+        "table_name": "orders_eval",
+        "write_mode": "append"
+      }
+    },
+    {
+      "id": "seed_insert_new",
+      "name": "5. Seed Insert-New (1 dup + 1 new)",
+      "type": "DUCKDB_SQL",
+      "x": 60,
+      "y": 280,
+      "config": {
+        "sql": "SELECT * FROM (VALUES (5, '2026-12-24', 999.0, 'dup_ignored'), (6, '2026-12-23', 600.0, 'inserted_new')) AS t(id, sale_date, amount, status)"
+      }
+    },
+    {
+      "id": "write_insert_new",
+      "name": "6. Iceberg Insert New (+1 row)",
+      "type": "ICEBERG_WRITE",
+      "x": 380,
+      "y": 280,
+      "config": {
+        "connection_id": "iceberg_cloudflare",
+        "key_column": "id",
+        "namespace": "duckarrow_demo",
+        "table_name": "orders_eval",
+        "write_mode": "insert_new"
+      }
+    },
+    {
+      "id": "seed_upsert",
+      "name": "7. Seed Upsert (1 upd + 1 new)",
+      "type": "DUCKDB_SQL",
+      "x": 700,
+      "y": 280,
+      "config": {
+        "sql": "SELECT * FROM (VALUES (1, '2026-12-23', 150.0, 'upserted_upd'), (7, '2026-12-23', 700.0, 'upserted_new')) AS t(id, sale_date, amount, status)"
+      }
+    },
+    {
+      "id": "write_upsert",
+      "name": "8. Iceberg Upsert (MERGE INTO)",
+      "type": "ICEBERG_WRITE",
+      "x": 1020,
+      "y": 280,
+      "config": {
+        "connection_id": "iceberg_cloudflare",
+        "key_column": "id",
+        "namespace": "duckarrow_demo",
+        "table_name": "orders_eval",
+        "write_mode": "upsert"
+      }
+    },
+    {
+      "id": "seed_overwrite_part",
+      "name": "9. Seed 2026-12-24 Slice (1 row)",
+      "type": "DUCKDB_SQL",
+      "x": 60,
+      "y": 480,
+      "config": {
+        "sql": "SELECT * FROM (VALUES (40, '2026-12-24', 999.0, 'slice_replaced')) AS t(id, sale_date, amount, status)"
+      }
+    },
+    {
+      "id": "write_overwrite_part",
+      "name": "10. Iceberg Overwrite Slice",
+      "type": "ICEBERG_WRITE",
+      "x": 380,
+      "y": 480,
+      "config": {
+        "connection_id": "iceberg_cloudflare",
+        "namespace": "duckarrow_demo",
+        "replace_where": "sale_date = '2026-12-24'",
+        "table_name": "orders_eval",
+        "write_mode": "overwrite_partitions"
+      }
+    },
+    {
+      "id": "verify_iceberg_read",
+      "name": "11. Read Back from R2 Iceberg",
+      "type": "ICEBERG_QUERY",
+      "x": 700,
+      "y": 480,
+      "config": {
+        "alias": "r2_eval",
+        "connection_id": "iceberg_cloudflare",
+        "query_mode": "catalog_sql",
+        "sql": "SELECT id, sale_date, amount, status FROM r2_eval.duckarrow_demo.orders_eval ORDER BY id"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from_node": "seed_replace",
+      "from_port": "out",
+      "to_node": "write_replace",
+      "to_port": "in"
+    },
+    {
+      "id": "e2",
+      "from_node": "write_replace",
+      "from_port": "out",
+      "to_node": "seed_append",
+      "to_port": "in"
+    },
+    {
+      "id": "e3",
+      "from_node": "seed_append",
+      "from_port": "out",
+      "to_node": "write_append",
+      "to_port": "in"
+    },
+    {
+      "id": "e4",
+      "from_node": "write_append",
+      "from_port": "out",
+      "to_node": "seed_insert_new",
+      "to_port": "in"
+    },
+    {
+      "id": "e5",
+      "from_node": "seed_insert_new",
+      "from_port": "out",
+      "to_node": "write_insert_new",
+      "to_port": "in"
+    },
+    {
+      "id": "e6",
+      "from_node": "write_insert_new",
+      "from_port": "out",
+      "to_node": "seed_upsert",
+      "to_port": "in"
+    },
+    {
+      "id": "e7",
+      "from_node": "seed_upsert",
+      "from_port": "out",
+      "to_node": "write_upsert",
+      "to_port": "in"
+    },
+    {
+      "id": "e8",
+      "from_node": "write_upsert",
+      "from_port": "out",
+      "to_node": "seed_overwrite_part",
+      "to_port": "in"
+    },
+    {
+      "id": "e9",
+      "from_node": "seed_overwrite_part",
+      "from_port": "out",
+      "to_node": "write_overwrite_part",
+      "to_port": "in"
+    },
+    {
+      "id": "e10",
+      "from_node": "write_overwrite_part",
+      "from_port": "out",
+      "to_node": "verify_iceberg_read",
+      "to_port": "in"
+    }
+  ],
+  "notes": [
+    {
+      "id": "note_iceberg_5modes_use_case",
+      "title": "Use Case — Apache Iceberg 5-Mode Certification (Cloudflare R2 Data Catalog)",
+      "body": "Live end-to-end verification of all 5 ICEBERG_WRITE lakehouse modes + ICEBERG_QUERY against Cloudflare R2 Data Catalog (zero JVM/Spark, DuckDB 2.0.1 core iceberg extension):\n\n1. replace: creates duckarrow_demo.orders_eval with 3 seed rows (2026-12-23).\n2. append: commits +2 new rows (2026-12-24) -\u003e 5 rows.\n3. insert_new (key=id): skips duplicate id=5 and inserts only id=6 -\u003e 6 rows.\n4. upsert (MERGE INTO, key=id): updates id=1 (100 -\u003e 150) and inserts id=7 -\u003e 7 rows.\n5. overwrite_partitions (sale_date='2026-12-24'): replaces only the Dec 24 slice (id=4,5 -\u003e id=40) -\u003e 6 rows.\n6. Read-Back: ICEBERG_QUERY verifies all 6 final rows directly from R2.\n\nPrereq: Configure an 'iceberg_cloudflare' Connection (Admin Read \u0026 Write token) — see doc/APACHE_ICEBERG_GUIDE.md.",
+      "color": "cyan",
+      "x": 60,
+      "y": 620,
+      "width": 732,
+      "height": 231
+    }
+  ]
+}
