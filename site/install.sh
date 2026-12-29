@@ -98,6 +98,13 @@ if [ "$NEED_DUCKDB" -eq 1 ]; then
   ("${BIN_DIR}/duckdb" -c "INSTALL quack; INSTALL httpfs; INSTALL sqlite; INSTALL iceberg;" >/dev/null 2>&1 || true)
 fi
 
+if ! command -v uv >/dev/null 2>&1 && [ ! -x "${BIN_DIR}/uv" ]; then
+  echo "[5/5] Installing uv (Python package runner for PYTHON_SCRIPT nodes)..."
+  curl -LsSf https://astral.sh/uv/install.sh | sh >/dev/null 2>&1 || true
+else
+  echo "[5/5] uv already installed."
+fi
+
 echo ""
 echo "  Installed successfully!"
 echo "  Start DuckArrow Studio Web:"
