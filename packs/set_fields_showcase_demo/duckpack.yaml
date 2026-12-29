@@ -1,0 +1,19 @@
+schema_version: 1
+id: set_fields_showcase_demo
+name: SET_FIELDS Complete Feature Showcase
+version: 1.0.0
+author: DATANOSCO
+author_handle: stephaneheckel
+license: MIT
+category: General
+tags:
+    - set_fields
+offline_ready: true
+min_duckarrow_version: 1.0.0
+summary: 'Click any wire after running to inspect the transformation step by step:'
+entrypoints:
+    - workflows/set_fields_showcase_demo.etl.json
+security:
+    contains_python: false
+    contains_shell: false
+    contains_custom_plugins: false
