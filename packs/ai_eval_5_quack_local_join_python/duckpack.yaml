@@ -1,0 +1,32 @@
+schema_version: 1
+id: ai_eval_5_quack_local_join_python
+name: AI Eval 5 — Remote Quack × Local DuckDB Join → Multi-Port Python → DuckDB + Parquet
+version: 1.0.0
+author: DATANOSCO
+author_handle: stephaneheckel
+license: MIT
+category: Lakehouse
+tags:
+    - duckdb
+    - python
+    - quack
+offline_ready: false
+min_duckarrow_version: 1.0.0
+summary: 'GOAL: federate remote Quack store revenue with local DuckDB targets, split rows by attainment in Python, then deliver two sinks.'
+entrypoints:
+    - workflows/ai_eval_5_quack_local_join_python.etl.json
+required_connections:
+    - id: local_targets
+      kind: duckdb_file
+      required: true
+      description: Connection "local_targets" (duckdb_file) required by this workflow.
+      setup_guide: Configure this connection in your active environment using env:// variables for any secrets.
+    - id: quack_vps
+      kind: quack
+      required: true
+      description: Connection "quack_vps" (quack) required by this workflow.
+      setup_guide: Point to your Quack server URL and set auth_token via env://QUACK_API_TOKEN.
+security:
+    contains_python: true
+    contains_shell: false
+    contains_custom_plugins: false
