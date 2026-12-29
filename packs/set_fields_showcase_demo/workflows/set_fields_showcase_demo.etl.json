@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "id": "set_fields_showcase_demo",
+  "name": "SET_FIELDS Complete Feature Showcase",
+  "description": "Self-contained offline showcase illustrating doc/SET_FIELDS_GUIDE.md: Text mode (constants, {{ .params.* }}, {row.*} interpolation), Expr mode (trim, lower, upper, split, replace, contains, endsWith, len, float casts, arithmetic, nested ternaries, empty fallbacks), chaining two SET_FIELDS nodes when fields depend on newly computed columns, and comparing keep_existing=true vs keep_existing=false projection.",
+  "default_params": {
+    "campaign_tag": "#NYC_DUCKDB_2026",
+    "output_full_csv": "workspace/output/set_fields_showcase_enriched.csv",
+    "output_projected_csv": "workspace/output/set_fields_showcase_projected.csv",
+    "vat_rate": 1.2
+  },
+  "nodes": [
+    {
+      "id": "seed_messy_leads",
+      "name": "Generate 8 Messy Sample Leads",
+      "type": "DUCKDB_SQL",
+      "x": 40,
+      "y": 140,
+      "width": 236,
+      "height": 96,
+      "config": {
+        "sql": "SELECT * FROM (VALUES\n  ('L001', '  Alice, PhD  ', 'Dupont', '  Alice.Dupont@ACME.com ', ' fr ', 'VP Engineering \u0026 CTO', 'https://linkedin.com/in/alice-dupont?trk=search\u0026ref=1', '+33 6 12 34 56 78', 'urn:li:member:1001', 5, 600.0),\n  ('L002', 'Bob ', 'Martin', 'bob.martin@gmail.com', 'us', 'Senior Data Engineer', 'https://linkedin.com/in/bob-martin?miniProfile=yes', '+1 212 555 0142', '', 2, 350.0),\n  ('L003', '  Claire', 'Moreau ', 'CLAIRE@DATANOSCO.COM', 'FR', 'Chief Data Officer (CDO)', 'https://linkedin.com/in/claire-moreau', '+33 7 88 99 00 11', 'urn:li:member:1003', 10, 250.0),\n  ('L004', 'David, Jr.', 'Chen', 'david.chen@GMAIL.com ', ' us', 'Analytics Manager', 'https://linkedin.com/in/david-chen?lipi=abc', '+1 415 555 0199', '', 1, 180.0),\n  ('L005', 'Elena', 'Rossi', 'elena.rossi@cloudcorp.io', 'it', 'Head of AI \u0026 CTO Advisor', 'https://linkedin.com/in/elena-rossi?src=feed', '+39 02 1234 5678', 'urn:li:member:1005', 4, 450.0),\n  ('L006', '  Frank ', 'Weber', 'frank.weber@gmail.com', 'de ', 'BI Developer', 'https://linkedin.com/in/frank-weber', '+49 30 901820', '', 3, 120.0),\n  ('L007', 'Grace', 'Kim', 'Grace.Kim@FinTech.co', 'uk', 'CDO \u0026 Board Member', 'https://linkedin.com/in/grace-kim?utm_source=web', '+44 20 7946 0958', 'urn:li:member:1007', 8, 500.0),\n  ('L008', 'Henri', 'Bernard', 'henri@startup.fr', 'fr', 'Staff Data Architect', 'https://linkedin.com/in/henri-bernard', '+33 1 42 68 53 00', '', 2, 400.0)\n) AS t(lead_id, first_name, last_name, email, country, headline, profile_url, phone, member_urn, qty, unit_price)"
+      }
+    },
+    {
+      "id": "sf_clean_normalize",
+      "name": "Clean \u0026 Normalize Fields",
+      "type": "SET_FIELDS",
+      "x": 380,
+      "y": 140,
+      "width": 236,
+      "height": 96,
+      "config": {
+        "fields": "{\n  \"campaign_tag\": \"{{ .params.campaign_tag }}\",\n  \"processed\": \"Y\",\n  \"full_name\": \"=trim(row.first_name) + ' ' + trim(row.last_name)\",\n  \"firstname\": \"=split(split(trim(row.first_name), ' ')[0], ',')[0]\",\n  \"email\": \"=lower(trim(row.email))\",\n  \"country\": \"=upper(trim(row.country))\",\n  \"clean_url\": \"=split(row.profile_url, '?')[0]\",\n  \"phone\": \"=replace(row.phone, ' ', '')\",\n  \"line_total\": \"=float(row.qty) * float(row.unit_price)\"\n}",
+        "keep_existing": "true"
+      }
+    },
+    {
+      "id": "sf_classify_enrich",
+      "name": "Classify, Fallback \u0026 Greet",
+      "type": "SET_FIELDS",
+      "x": 720,
+      "y": 140,
+      "width": 236,
+      "height": 96,
+      "config": {
+        "fields": "{\n  \"greeting\": \"Hi {row.firstname}, welcome from {row.country}!\",\n  \"email_type\": \"=row.email endsWith '@gmail.com' ? 'personal' : 'corporate'\",\n  \"is_exec\": \"=lower(row.headline) contains 'cto' || lower(row.headline) contains 'cdo' ? 'true' : 'false'\",\n  \"tier\": \"=float(row.line_total) \u003e= 2000 ? 'VIP' : (float(row.line_total) \u003e= 500 ? 'MID' : 'LOW')\",\n  \"total_ttc\": \"=float(row.line_total) * {{ .params.vat_rate }}\",\n  \"status_key\": \"=trim(row.member_urn) != '' ? row.member_urn : 'pending_lookup'\",\n  \"name_len\": \"=len(row.full_name)\"\n}",
+        "keep_existing": "true"
+      }
+    },
+    {
+      "id": "export_full_csv",
+      "name": "Export Full Enriched CSV",
+      "type": "FILES_IO",
+      "x": 1100,
+      "y": 60,
+      "width": 236,
+      "height": 96,
+      "config": {
+        "compression": "none",
+        "format": "csv",
+        "has_header": true,
+        "mode": "write",
+        "path": "{{ .params.output_full_csv }}"
+      }
+    },
+    {
+      "id": "sf_project_exec",
+      "name": "Project Executive View",
+      "type": "SET_FIELDS",
+      "x": 1100,
+      "y": 230,
+      "width": 236,
+      "height": 96,
+      "config": {
+        "fields": "{\n  \"id\": \"{row.lead_id}\",\n  \"contact\": \"{row.full_name}\",\n  \"email_type\": \"{row.email_type}\",\n  \"is_exec\": \"{row.is_exec}\",\n  \"tier\": \"{row.tier}\",\n  \"total_ttc\": \"{row.total_ttc}\",\n  \"greeting\": \"{row.greeting}\"\n}",
+        "keep_existing": "false"
+      }
+    },
+    {
+      "id": "export_projected_csv",
+      "name": "Export Projected CSV",
+      "type": "FILES_IO",
+      "x": 1440,
+      "y": 230,
+      "width": 236,
+      "height": 96,
+      "config": {
+        "compression": "none",
+        "format": "csv",
+        "has_header": true,
+        "mode": "write",
+        "path": "{{ .params.output_projected_csv }}"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_seed_to_clean",
+      "from_node": "seed_messy_leads",
+      "from_port": "out",
+      "to_node": "sf_clean_normalize",
+      "to_port": "in"
+    },
+    {
+      "id": "e_clean_to_classify",
+      "from_node": "sf_clean_normalize",
+      "from_port": "out",
+      "to_node": "sf_classify_enrich",
+      "to_port": "in"
+    },
+    {
+      "id": "e_classify_to_full",
+      "from_node": "sf_classify_enrich",
+      "from_port": "out",
+      "to_node": "export_full_csv",
+      "to_port": "in"
+    },
+    {
+      "id": "e_classify_to_project",
+      "from_node": "sf_classify_enrich",
+      "from_port": "out",
+      "to_node": "sf_project_exec",
+      "to_port": "in"
+    },
+    {
+      "id": "e_project_to_csv",
+      "from_node": "sf_project_exec",
+      "from_port": "out",
+      "to_node": "export_projected_csv",
+      "to_port": "in"
+    }
+  ],
+  "groups": [
+    {
+      "id": "grp_source",
+      "title": "1. Sample Messy Input",
+      "color": "slate",
+      "x": 10,
+      "y": 90,
+      "width": 300,
+      "height": 185
+    },
+    {
+      "id": "grp_transform",
+      "title": "2. Chained SET_FIELDS (Clean -\u003e Classify)",
+      "color": "emerald",
+      "x": 350,
+      "y": 90,
+      "width": 640,
+      "height": 185
+    },
+    {
+      "id": "grp_outputs",
+      "title": "3. keep_existing=true vs keep_existing=false",
+      "color": "blue",
+      "x": 1065,
+      "y": 15,
+      "width": 645,
+      "height": 345
+    }
+  ],
+  "notes": [
+    {
+      "id": "note_guide",
+      "title": "SET_FIELDS_GUIDE.md Showcase",
+      "body": "Click any wire after running to inspect the transformation step by step:\n1) Clean \u0026 Normalize: Text literals, {{ .params.campaign_tag }}, trim/lower/upper/split/replace, and float() arithmetic.\n2) Classify, Fallback \u0026 Greet: Chained SET_FIELDS using newly created columns (firstname, email, line_total) for {row.*} interpolation, endsWith(), contains(), 3-tier ternary, and empty fallback.\n3) Project Executive View: keep_existing=false keeps only the 7 renamed columns — zero SQL required.",
+      "color": "blue",
+      "x": 40,
+      "y": 310,
+      "width": 620,
+      "height": 155
+    }
+  ]
+}
