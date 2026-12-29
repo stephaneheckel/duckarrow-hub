@@ -1,0 +1,21 @@
+schema_version: 1
+id: for_each_batch_chunking_demo
+name: FOR_EACH Batch Chunking (Batch-Size Invariant)
+version: 1.0.0
+author: DATANOSCO
+author_handle: stephaneheckel
+license: MIT
+category: General
+tags:
+    - duckdb
+    - for_each
+    - batch
+offline_ready: true
+min_duckarrow_version: 1.0.0
+summary: enrich_chunk reads every row in the batch directly from "in" (no scalar {{ .params.<row_col> }}). Try changing batch_size on loop_chunks from 1000 (10 chunks) to 2500 (4 chunks) or 500 (20 chunks):...
+entrypoints:
+    - workflows/for_each_batch_chunking_demo.etl.json
+security:
+    contains_python: false
+    contains_shell: false
+    contains_custom_plugins: false
