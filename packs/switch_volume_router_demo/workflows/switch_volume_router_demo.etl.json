@@ -1,0 +1,257 @@
+{
+  "schema_version": 1,
+  "id": "switch_volume_router_demo",
+  "name": "SWITCH Multi-Way Volume Router",
+  "description": "Demonstrates SWITCH dynamic multi-port routing (small, medium, large, default) based on batch row_count, skipping inactive branches cleanly and unifying the active tier via MERGE.",
+  "default_params": {
+    "input_csv": "workspace/data/switch_volume_router_demo/orders.csv",
+    "min_amount": 1800,
+    "output_dir": "workspace/.arrowflow/output"
+  },
+  "nodes": [
+    {
+      "id": "read_orders",
+      "name": "Read Orders CSV",
+      "type": "FILES_IO",
+      "x": 46.86488571905238,
+      "y": 196.0684990546102,
+      "width": 224,
+      "height": 92,
+      "config": {
+        "format": "csv",
+        "mode": "read",
+        "path": "{{ .params.input_csv }}"
+      }
+    },
+    {
+      "id": "filter_batch",
+      "name": "Filter by Min Amount",
+      "type": "DUCKDB_SQL",
+      "x": 361.54234095206317,
+      "y": 231.54234095206323,
+      "width": 224,
+      "height": 92,
+      "config": {
+        "compression": "none",
+        "output_format": "parquet",
+        "sql": "SELECT * FROM \"in\" WHERE CAST(amount AS DOUBLE) \u003e= {{ .params.min_amount }}"
+      }
+    },
+    {
+      "id": "route_by_volume",
+      "name": "Route by Batch Size",
+      "type": "SWITCH",
+      "x": 652.1967624117061,
+      "y": 233.29514361755923,
+      "width": 224,
+      "height": 112,
+      "config": {
+        "cases": "small,medium,large",
+        "expr": "row_count \u003e= 5000 ? 'large' : (row_count \u003e= 500 ? 'medium' : (row_count \u003e 0 ? 'small' : 'default'))",
+        "include_default": true
+      }
+    },
+    {
+      "id": "handle_small",
+      "name": "Small Batch (\u003c 500)",
+      "type": "DUCKDB_SQL",
+      "x": 960,
+      "y": 60,
+      "width": 224,
+      "height": 92,
+      "config": {
+        "compression": "none",
+        "output_format": "parquet",
+        "sql": "SELECT 'SMALL_BATCH' AS route_tier, COUNT(*) AS rows_routed, ROUND(SUM(CAST(amount AS DOUBLE)), 2) AS total_usd FROM \"in\""
+      }
+    },
+    {
+      "id": "handle_medium",
+      "name": "Medium Batch (500-4999)",
+      "type": "DUCKDB_SQL",
+      "x": 960,
+      "y": 175,
+      "width": 224,
+      "height": 92,
+      "config": {
+        "compression": "none",
+        "output_format": "parquet",
+        "sql": "SELECT 'MEDIUM_BATCH' AS route_tier, COUNT(*) AS rows_routed, ROUND(SUM(CAST(amount AS DOUBLE)), 2) AS total_usd FROM \"in\""
+      }
+    },
+    {
+      "id": "handle_large",
+      "name": "Large Batch (5000+)",
+      "type": "DUCKDB_SQL",
+      "x": 960,
+      "y": 290,
+      "width": 224,
+      "height": 92,
+      "config": {
+        "compression": "none",
+        "output_format": "parquet",
+        "sql": "SELECT 'LARGE_BATCH' AS route_tier, COUNT(*) AS rows_routed, ROUND(SUM(CAST(amount AS DOUBLE)), 2) AS total_usd FROM \"in\""
+      }
+    },
+    {
+      "id": "handle_default",
+      "name": "Empty / Default Path",
+      "type": "DUCKDB_SQL",
+      "x": 960,
+      "y": 405,
+      "width": 224,
+      "height": 92,
+      "config": {
+        "compression": "none",
+        "output_format": "parquet",
+        "sql": "SELECT 'EMPTY_DEFAULT' AS route_tier, 0 AS rows_routed, 0.0 AS total_usd"
+      }
+    },
+    {
+      "id": "unify_tier",
+      "name": "Unify Active Tier",
+      "type": "MERGE",
+      "x": 1450.2767135162712,
+      "y": 226.13667885588114,
+      "width": 224,
+      "height": 112,
+      "config": {
+        "input_count": 4
+      }
+    },
+    {
+      "id": "export_summary",
+      "name": "Export Routing Summary",
+      "type": "FILES_IO",
+      "x": 1771.2658258290633,
+      "y": 236.02210970855873,
+      "width": 224,
+      "height": 92,
+      "config": {
+        "format": "csv",
+        "mode": "write",
+        "path": "{{ .params.output_dir }}/switch_router_summary.csv"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_read_filter",
+      "from_node": "read_orders",
+      "from_port": "out",
+      "to_node": "filter_batch",
+      "to_port": "in"
+    },
+    {
+      "id": "e_filter_switch",
+      "from_node": "filter_batch",
+      "from_port": "out",
+      "to_node": "route_by_volume",
+      "to_port": "in"
+    },
+    {
+      "id": "e_sw_small",
+      "from_node": "route_by_volume",
+      "from_port": "small",
+      "to_node": "handle_small",
+      "to_port": "in"
+    },
+    {
+      "id": "e_sw_medium",
+      "from_node": "route_by_volume",
+      "from_port": "medium",
+      "to_node": "handle_medium",
+      "to_port": "in"
+    },
+    {
+      "id": "e_sw_large",
+      "from_node": "route_by_volume",
+      "from_port": "large",
+      "to_node": "handle_large",
+      "to_port": "in"
+    },
+    {
+      "id": "e_sw_default",
+      "from_node": "route_by_volume",
+      "from_port": "default",
+      "to_node": "handle_default",
+      "to_port": "in"
+    },
+    {
+      "id": "e_small_merge",
+      "from_node": "handle_small",
+      "from_port": "out",
+      "to_node": "unify_tier",
+      "to_port": "in_1"
+    },
+    {
+      "id": "e_med_merge",
+      "from_node": "handle_medium",
+      "from_port": "out",
+      "to_node": "unify_tier",
+      "to_port": "in_2"
+    },
+    {
+      "id": "e_large_merge",
+      "from_node": "handle_large",
+      "from_port": "out",
+      "to_node": "unify_tier",
+      "to_port": "in_3"
+    },
+    {
+      "id": "e_def_merge",
+      "from_node": "handle_default",
+      "from_port": "out",
+      "to_node": "unify_tier",
+      "to_port": "in_4"
+    },
+    {
+      "id": "e_merge_csv",
+      "from_node": "unify_tier",
+      "from_port": "out",
+      "to_node": "export_summary",
+      "to_port": "in"
+    }
+  ],
+  "groups": [
+    {
+      "id": "grp_input",
+      "title": "1. INGEST \u0026 FILTER",
+      "color": "blue",
+      "x": 40,
+      "y": 185,
+      "width": 575,
+      "height": 175
+    },
+    {
+      "id": "grp_switch",
+      "title": "2. MULTI-WAY SWITCH ROUTER",
+      "color": "amber",
+      "x": 625,
+      "y": 30,
+      "width": 595,
+      "height": 495
+    },
+    {
+      "id": "grp_out",
+      "title": "3. MERGE \u0026 EXPORT",
+      "color": "emerald",
+      "x": 1371.660517167553,
+      "y": 205.97852316363603,
+      "width": 725,
+      "height": 176
+    }
+  ],
+  "notes": [
+    {
+      "id": "note_switch",
+      "title": "Try Different Tiers",
+      "body": "Change min_amount in Parameters: 100 -\u003e LARGE_BATCH (5000+), 1800 -\u003e MEDIUM_BATCH (500-4999), 2450 -\u003e SMALL_BATCH (\u003c500), 99999 -\u003e EMPTY_DEFAULT.",
+      "color": "Amber",
+      "x": 120.11893242692958,
+      "y": 397.5844816911913,
+      "width": 360,
+      "height": 115
+    }
+  ]
+}
