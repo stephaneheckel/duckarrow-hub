@@ -1,0 +1,206 @@
+{
+  "schema_version": 1,
+  "id": "ai_eval_5_quack_local_join_python",
+  "name": "AI Eval 5 — Remote Quack × Local DuckDB Join → Multi-Port Python → DuckDB + Parquet",
+  "description": "Hybrid federation pipeline: QUACK_QUERY aggregates remote demo_quackvps.sales JOIN demo_quackvps.stores per store_id/city/region on connection quack_vps; DUCKDB_SQL ATTACHes workspace/data/ai_eval_5_quack_local_join_python/local_store_targets.duckdb (READ_ONLY) in init_sql and INNER JOINs local store_targets to the remote result; an inline duckarrow PYTHON_SCRIPT adds attainment_pct and splits rows into the custom ports over_target (actual_revenue_usd \u003e= annual_target_usd) and under_target; over_target is replaced into local DuckDB connection local_targets table main.eval_over_target_stores and under_target is written to workspace/output/eval_under_target_stores.parquet. Parameters: eval_local_targets_db, eval_over_target_schema, eval_over_target_table, eval_under_target_parquet.",
+  "default_params": {
+    "eval_local_targets_db": "workspace/data/ai_eval_5_quack_local_join_python/local_store_targets.duckdb",
+    "eval_over_target_schema": "main",
+    "eval_over_target_table": "eval_over_target_stores",
+    "eval_under_target_parquet": "workspace/output/eval_under_target_stores.parquet"
+  },
+  "nodes": [
+    {
+      "id": "quack_store_revenue",
+      "name": "Remote Quack: Aggregate Sales per Store",
+      "type": "QUACK_QUERY",
+      "x": 60,
+      "y": 150,
+      "width": 224,
+      "height": 92,
+      "config": {
+        "compression": "none",
+        "connection_id": "quack_vps",
+        "connection_mode": "quack_query",
+        "output_format": "parquet",
+        "sql": "SELECT st.store_id, st.city, st.region, COUNT(*) AS order_count, ROUND(SUM(s.amount), 2) AS actual_revenue_usd, ROUND(AVG(s.amount), 2) AS avg_ticket_usd\nFROM demo_quackvps.sales AS s\nINNER JOIN demo_quackvps.stores AS st ON s.store_id = st.store_id\nGROUP BY st.store_id, st.city, st.region\nORDER BY st.store_id"
+      }
+    },
+    {
+      "id": "join_quack_local_targets",
+      "name": "Join Quack Result × Local store_targets (ATTACH)",
+      "type": "DUCKDB_SQL",
+      "x": 390,
+      "y": 150,
+      "width": 224,
+      "height": 92,
+      "config": {
+        "compression": "none",
+        "init_sql": "ATTACH '{{ .params.eval_local_targets_db }}' AS local_db (READ_ONLY);",
+        "output_format": "arrow",
+        "sql": "SELECT q.store_id, q.city, q.region, t.manager_name, t.tier, q.order_count, q.actual_revenue_usd, q.avg_ticket_usd, t.annual_target_usd, t.bonus_rate_pct, ROUND(q.actual_revenue_usd - t.annual_target_usd, 2) AS variance_usd, ROUND((q.actual_revenue_usd - t.annual_target_usd) * (t.bonus_rate_pct / 100.0), 2) AS bonus_usd\nFROM \"in\" AS q\nINNER JOIN local_db.store_targets AS t ON q.store_id = t.store_id\nORDER BY q.store_id"
+      }
+    },
+    {
+      "id": "route_attainment",
+      "name": "Python: attainment_pct + over/under target routing",
+      "type": "PYTHON_SCRIPT",
+      "x": 720,
+      "y": 150,
+      "width": 224,
+      "height": 92,
+      "config": {
+        "disable_cache": "false",
+        "input_ports": "in",
+        "io_format": "auto",
+        "output_ports": "over_target, under_target",
+        "packages": "pyarrow",
+        "script": "import duckarrow as da\n\nrows = da.read_rows(port=\"in\")\nda.log(f\"Joined remote Quack x local DuckDB targets: {len(rows)} stores\")\n\nover_target = []\nunder_target = []\n\nfor r in rows:\n    actual = float(r.get(\"actual_revenue_usd\") or 0.0)\n    target = float(r.get(\"annual_target_usd\") or 0.0)\n    record = {\n        **r,\n        \"attainment_pct\": round((actual / target) * 100.0, 2) if target else None,\n        \"target_gap_usd\": round(actual - target, 2),\n    }\n    if actual \u003e= target:\n        over_target.append(record)\n    else:\n        under_target.append(record)\n\nda.log(f\"Routed -\u003e over_target={len(over_target)}, under_target={len(under_target)}\")\nda.write_output(over_target, port=\"over_target\")\nda.write_output(under_target, port=\"under_target\")\n",
+        "source_mode": "inline",
+        "timeout_sec": "120",
+        "worker_mode": "auto"
+      }
+    },
+    {
+      "id": "write_over_target_duckdb",
+      "name": "Write over_target → local_targets.eval_over_target_stores",
+      "type": "DUCKDB_WRITE",
+      "x": 1040,
+      "y": 70,
+      "width": 224,
+      "height": 92,
+      "config": {
+        "connection_id": "local_targets",
+        "path": "{{ .params.eval_local_targets_db }}",
+        "schema": "{{ .params.eval_over_target_schema }}",
+        "table_name": "{{ .params.eval_over_target_table }}",
+        "write_mode": "replace"
+      }
+    },
+    {
+      "id": "write_under_target_parquet",
+      "name": "Write under_target → Parquet file",
+      "type": "FILES_IO",
+      "x": 1040,
+      "y": 250,
+      "width": 224,
+      "height": 92,
+      "config": {
+        "compression": "none",
+        "format": "parquet",
+        "mode": "write",
+        "path": "{{ .params.eval_under_target_parquet }}"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_quack_join",
+      "from_node": "quack_store_revenue",
+      "from_port": "out",
+      "to_node": "join_quack_local_targets",
+      "to_port": "in"
+    },
+    {
+      "id": "e_join_python",
+      "from_node": "join_quack_local_targets",
+      "from_port": "out",
+      "to_node": "route_attainment",
+      "to_port": "in"
+    },
+    {
+      "id": "e_python_over_duckdb",
+      "from_node": "route_attainment",
+      "from_port": "over_target",
+      "to_node": "write_over_target_duckdb",
+      "to_port": "in"
+    },
+    {
+      "id": "e_python_under_parquet",
+      "from_node": "route_attainment",
+      "from_port": "under_target",
+      "to_node": "write_under_target_parquet",
+      "to_port": "in"
+    }
+  ],
+  "groups": [
+    {
+      "id": "grp_remote",
+      "title": "1. REMOTE QUACK — per-store aggregation",
+      "color": "#f59e0b",
+      "x": 30,
+      "y": 100,
+      "width": 284,
+      "height": 200
+    },
+    {
+      "id": "grp_join",
+      "title": "2. HYBRID JOIN — Quack result × local DuckDB (ATTACH)",
+      "color": "#6366f1",
+      "x": 360,
+      "y": 100,
+      "width": 284,
+      "height": 200
+    },
+    {
+      "id": "grp_python",
+      "title": "3. MULTI-PORT PYTHON — attainment_pct router",
+      "color": "#3776ab",
+      "x": 690,
+      "y": 100,
+      "width": 284,
+      "height": 200
+    },
+    {
+      "id": "grp_sinks",
+      "title": "4. DUAL SINKS — DuckDB replace + Parquet",
+      "color": "#16a34a",
+      "x": 1010,
+      "y": 20,
+      "width": 284,
+      "height": 350
+    }
+  ],
+  "notes": [
+    {
+      "id": "note_overview",
+      "title": "Pipeline Overview",
+      "body": "GOAL: federate remote Quack store revenue with local DuckDB targets, split rows by attainment in Python, then deliver two sinks.\n1) quack_store_revenue (connection_mode=quack_query, output_format=parquet) runs server-side on quack_vps: demo_quackvps.sales JOIN demo_quackvps.stores, GROUP BY store_id, city, region -\u003e order_count, actual_revenue_usd, avg_ticket_usd (one row per store crosses the wire).\n2) join_quack_local_targets ATTACHes eval_local_targets_db AS local_db (READ_ONLY) in init_sql, then INNER JOINs local_db.store_targets on store_id and adds manager_name, tier, annual_target_usd, bonus_rate_pct, variance_usd, bonus_usd.\n3) route_attainment reads port 'in', computes attainment_pct = 100 * actual / target (NULL-safe when target is 0) plus target_gap_usd, and routes to the custom ports over_target / under_target.\n4) over_target -\u003e local_targets.{eval_over_target_schema}.{eval_over_target_table} (write_mode=replace); under_target -\u003e eval_under_target_parquet.\nPARAMS (workflow-specific, no collision with envs/dev.yaml keys input_csv / min_order_usd / output_parquet / target_schema): eval_local_targets_db, eval_over_target_schema, eval_over_target_table, eval_under_target_parquet.",
+      "color": "#f59e0b",
+      "x": 30,
+      "y": 380,
+      "width": 420,
+      "height": 220
+    },
+    {
+      "id": "note_join_logic",
+      "title": "Hybrid Join — ATTACH lives in init_sql",
+      "body": "DUCKDB_SQL has exactly one input port ('in') and one output port ('out'). init_sql = ATTACH '{{ .params.eval_local_targets_db }}' AS local_db (READ_ONLY); so the local targets file is available to the main query without a second DAG branch.\nThe upstream result MUST be referenced as \"in\" (double-quoted) because IN is a reserved DuckDB keyword — FROM \"in\" AS q INNER JOIN local_db.store_targets AS t ON q.store_id = t.store_id.\nVerified store_targets schema: store_id INTEGER, manager_name VARCHAR, tier VARCHAR, annual_target_usd DOUBLE, bonus_rate_pct DOUBLE. Remote stores.store_id is INTEGER and sales.store_id is BIGINT, so the join needs no casts.\nNo ORDER BY is needed downstream, but it is kept here so the split file/table contents are deterministic between runs.",
+      "color": "#6366f1",
+      "x": 480,
+      "y": 380,
+      "width": 400,
+      "height": 220
+    },
+    {
+      "id": "note_python_routing",
+      "title": "Multi-Port Python routing",
+      "body": "Config: input_ports='in', output_ports='over_target, under_target' — ports verified via ResolvePorts before building.\nio_format='auto' + packages='pyarrow' lets uv provision pyarrow so the handoff stays Arrow-based, while degrading safely to ndjson if unavailable.\nLogic: da.read_rows(port='in') -\u003e per row attainment_pct = round(100*actual_revenue_usd/annual_target_usd, 2), None when annual_target_usd is 0/NULL; target_gap_usd = actual - target.\nRouting rule: actual_revenue_usd \u003e= annual_target_usd -\u003e over_target, otherwise under_target, emitted with da.write_output(rows, port=...). Both ports carry identical schemas (source columns + attainment_pct + target_gap_usd).",
+      "color": "#3776ab",
+      "x": 910,
+      "y": 380,
+      "width": 400,
+      "height": 220
+    },
+    {
+      "id": "note_sinks",
+      "title": "Dual sinks — DuckDB replace vs Parquet",
+      "body": "write_over_target_duckdb: connection_id=local_targets (duckdb_file -\u003e eval_local_targets_db), schema/table from params, write_mode=replace drops and recreates main.eval_over_target_stores on every run — idempotent, no duplicate rows.\nwrite_under_target_parquet: FILES_IO mode=write, format=parquet, compression=none -\u003e workspace/output/eval_under_target_stores.parquet.\nNo lock contention: the join node's READ_ONLY ATTACH is closed before the sink runs (sequential DAG dependencies), and empty result sets still produce valid (0-row) outputs on both branches.",
+      "color": "#16a34a",
+      "x": 30,
+      "y": 630,
+      "width": 1280,
+      "height": 140
+    }
+  ]
+}
