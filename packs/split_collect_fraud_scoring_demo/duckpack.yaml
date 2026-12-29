@@ -1,0 +1,19 @@
+schema_version: 1
+id: split_collect_fraud_scoring_demo
+name: 'SPLIT + COLLECT: Parallel Payment Fraud Scoring (50K Tx)'
+version: 1.0.0
+author: DATANOSCO
+author_handle: stephaneheckel
+license: MIT
+category: General
+tags:
+    - python
+offline_ready: true
+min_duckarrow_version: 1.0.0
+summary: 1. SPLIT slices 50,000 rows into 10 x 5,000-row Arrow packets so PYTHON_SCRIPT runs custom non-SQL logic (Shannon device-hash entropy + multi-factor fraud scoring) across 4 parallel workers with bo...
+entrypoints:
+    - workflows/split_collect_fraud_scoring_demo.etl.json
+security:
+    contains_python: true
+    contains_shell: false
+    contains_custom_plugins: false
