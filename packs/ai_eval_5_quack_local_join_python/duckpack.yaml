@@ -1,7 +1,7 @@
 schema_version: 1
 id: ai_eval_5_quack_local_join_python
 name: AI Eval 5 — Remote Quack × Local DuckDB Join → Multi-Port Python → DuckDB + Parquet
-version: 1.0.0
+version: 1.0.1
 author: DATANOSCO
 author_handle: stephaneheckel
 license: MIT
