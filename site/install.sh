@@ -44,7 +44,7 @@ fi
 
 INSTALL_DIR="${HOME}/.local/share/duckarrow"
 BIN_DIR="${HOME}/.local/bin"
-WORKSPACE_DIR="${HOME}/duckarrow-workspace"
+WORKSPACE_DIR="${HOME}/duckarrow/workspace"
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
