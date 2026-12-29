@@ -1,0 +1,19 @@
+schema_version: 1
+id: switch_volume_router_demo
+name: SWITCH Multi-Way Volume Router
+version: 1.0.0
+author: DATANOSCO
+author_handle: stephaneheckel
+license: MIT
+category: General
+tags:
+    - duckdb
+offline_ready: true
+min_duckarrow_version: 1.0.0
+summary: 'Change min_amount in Parameters: 100 -> LARGE_BATCH (5000+), 1800 -> MEDIUM_BATCH (500-4999), 2450 -> SMALL_BATCH (<500), 99999 -> EMPTY_DEFAULT.'
+entrypoints:
+    - workflows/switch_volume_router_demo.etl.json
+security:
+    contains_python: false
+    contains_shell: false
+    contains_custom_plugins: false
