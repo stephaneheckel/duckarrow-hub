@@ -1,0 +1,238 @@
+{
+  "schema_version": 1,
+  "id": "split_collect_fraud_scoring_demo",
+  "name": "SPLIT + COLLECT: Parallel Payment Fraud Scoring (50K Tx)",
+  "description": "Demonstrates SPLIT (parallel fan-out into 10 x 5,000-row Arrow chunks) + concurrent PYTHON_SCRIPT fraud scoring (Shannon device-entropy + behavioral risk rubric across 4 workers) + COLLECT (synchronization barrier regrouping all 50,000 scored rows before global KPI aggregation and high-risk alert export).",
+  "default_params": {
+    "alerts_parquet": "workspace/output/fraud_high_risk_alerts.parquet",
+    "chunk_rows": 12500,
+    "kpi_csv": "workspace/output/fraud_risk_tier_kpis.csv",
+    "tx_csv": "workspace/data/split_collect_fraud_scoring_demo/payment_transactions_50k.csv"
+  },
+  "nodes": [
+    {
+      "id": "read_tx_50k",
+      "name": "Read 50K Payment Transactions",
+      "type": "FILES_IO",
+      "x": 40,
+      "y": 170,
+      "width": 236,
+      "height": 96,
+      "config": {
+        "batch_size": 4096,
+        "compression": "none",
+        "format": "csv",
+        "has_header": "true",
+        "mode": "read",
+        "path": "{{ .params.tx_csv }}"
+      }
+    },
+    {
+      "id": "split_chunks",
+      "name": "SPLIT into 12.5K Chunks",
+      "type": "SPLIT",
+      "x": 350,
+      "y": 170,
+      "width": 224,
+      "height": 96,
+      "config": {
+        "chunk_rows": "{{ .params.chunk_rows }}"
+      }
+    },
+    {
+      "id": "python_fraud_score",
+      "name": "Parallel Python Fraud Scorer",
+      "type": "PYTHON_SCRIPT",
+      "x": 650,
+      "y": 170,
+      "width": 244,
+      "height": 96,
+      "config": {
+        "io_format": "auto",
+        "packages": "",
+        "script": "import math\nfrom collections import Counter\nimport duckarrow as da\n\ndef shannon_entropy(s: str) -\u003e float:\n    if not s:\n        return 0.0\n    counts = Counter(s)\n    n = len(s)\n    return -sum((c / n) * math.log2(c / n) for c in counts.values())\n\nrows = da.read_rows(\"in\")\nout = []\nfor r in rows:\n    amt = float(r.get(\"amount_usd\") or 0.0)\n    mismatch = int(r.get(\"country_mismatch\") or 0)\n    vel = int(r.get(\"velocity_1h\") or 0)\n    age = int(r.get(\"account_age_days\") or 365)\n    cat = str(r.get(\"merchant_category\") or \"\")\n    dev = str(r.get(\"device_hash\") or \"\")\n\n    ent = round(shannon_entropy(dev), 3)\n    score = 0.0\n    reasons = []\n\n    if ent \u003e= 3.2:\n        score += 24.0\n        reasons.append(\"HIGH_DEVICE_ENTROPY\")\n    if mismatch == 1:\n        score += 25.0\n        reasons.append(\"GEO_MISMATCH\")\n    if vel \u003e= 6:\n        score += min(25.0, (vel - 4) * 3.5)\n        reasons.append(\"HIGH_VELOCITY\")\n    if amt \u003e= 1500.0:\n        score += min(20.0, math.log10(amt) * 5.0)\n        reasons.append(\"LARGE_TICKET\")\n    if age \u003c= 30:\n        score += 14.0\n        reasons.append(\"NEW_ACCOUNT\")\n    if cat == \"CRYPTO_EXCHANGE\":\n        score += 10.0\n        reasons.append(\"CRYPTO_MCC\")\n\n    score = round(min(100.0, score), 1)\n    if score \u003e= 80:\n        tier = \"CRITICAL\"\n    elif score \u003e= 60:\n        tier = \"HIGH\"\n    elif score \u003e= 30:\n        tier = \"MEDIUM\"\n    else:\n        tier = \"LOW\"\n\n    r[\"device_entropy\"] = ent\n    r[\"risk_score\"] = score\n    r[\"risk_tier\"] = tier\n    r[\"fraud_reasons\"] = \"|\".join(reasons) if reasons else \"CLEAN\"\n    out.append(r)\n\nda.write_output(out, \"out\")\n",
+        "source_mode": "inline",
+        "worker_mode": "auto"
+      },
+      "max_concurrency": 4
+    },
+    {
+      "id": "collect_scored",
+      "name": "COLLECT All 10 Chunks",
+      "type": "COLLECT",
+      "x": 970,
+      "y": 170,
+      "width": 224,
+      "height": 96
+    },
+    {
+      "id": "global_risk_kpis",
+      "name": "Global Risk-Tier KPI Summary",
+      "type": "SQL_TRANSFORM",
+      "x": 1270,
+      "y": 80,
+      "width": 244,
+      "height": 96,
+      "config": {
+        "sql": "SELECT\n  region,\n  risk_tier,\n  COUNT(*) AS tx_count,\n  ROUND(SUM(CAST(amount_usd AS DOUBLE)), 2) AS total_exposure_usd,\n  ROUND(AVG(CAST(risk_score AS DOUBLE)), 1) AS avg_risk_score,\n  ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (PARTITION BY region), 2) AS region_share_pct\nFROM \"in\"\nGROUP BY region, risk_tier\nORDER BY region, CASE risk_tier WHEN 'CRITICAL' THEN 1 WHEN 'HIGH' THEN 2 WHEN 'MEDIUM' THEN 3 ELSE 4 END"
+      }
+    },
+    {
+      "id": "export_kpi_csv",
+      "name": "Export Global KPIs CSV",
+      "type": "FILES_IO",
+      "x": 1590,
+      "y": 80,
+      "width": 236,
+      "height": 96,
+      "config": {
+        "batch_size": 4096,
+        "compression": "none",
+        "format": "csv",
+        "has_header": "true",
+        "mode": "write",
+        "path": "{{ .params.kpi_csv }}"
+      }
+    },
+    {
+      "id": "filter_high_risk",
+      "name": "Global Top Fraud Alerts",
+      "type": "SQL_TRANSFORM",
+      "x": 1270,
+      "y": 255,
+      "width": 244,
+      "height": 96,
+      "config": {
+        "sql": "SELECT\n  tx_id,\n  tx_ts,\n  account_id,\n  region,\n  channel,\n  merchant_category,\n  CAST(amount_usd AS DOUBLE) AS amount_usd,\n  device_entropy,\n  risk_score,\n  risk_tier,\n  fraud_reasons\nFROM \"in\"\nWHERE CAST(risk_score AS DOUBLE) \u003e= 75\nORDER BY CAST(risk_score AS DOUBLE) DESC, CAST(amount_usd AS DOUBLE) DESC"
+      }
+    },
+    {
+      "id": "export_alerts_parquet",
+      "name": "Export High-Risk Alerts Parquet",
+      "type": "FILES_IO",
+      "x": 1590,
+      "y": 255,
+      "width": 236,
+      "height": 96,
+      "config": {
+        "batch_size": 4096,
+        "compression": "zstd",
+        "format": "parquet",
+        "has_header": "true",
+        "mode": "write",
+        "path": "{{ .params.alerts_parquet }}"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_read_split",
+      "from_node": "read_tx_50k",
+      "from_port": "out",
+      "to_node": "split_chunks",
+      "to_port": "in"
+    },
+    {
+      "id": "e_split_py",
+      "from_node": "split_chunks",
+      "from_port": "out",
+      "to_node": "python_fraud_score",
+      "to_port": "in"
+    },
+    {
+      "id": "e_py_collect",
+      "from_node": "python_fraud_score",
+      "from_port": "out",
+      "to_node": "collect_scored",
+      "to_port": "in"
+    },
+    {
+      "id": "e_collect_kpi",
+      "from_node": "collect_scored",
+      "from_port": "out",
+      "to_node": "global_risk_kpis",
+      "to_port": "in"
+    },
+    {
+      "id": "e_kpi_csv",
+      "from_node": "global_risk_kpis",
+      "from_port": "out",
+      "to_node": "export_kpi_csv",
+      "to_port": "in"
+    },
+    {
+      "id": "e_collect_alerts",
+      "from_node": "collect_scored",
+      "from_port": "out",
+      "to_node": "filter_high_risk",
+      "to_port": "in"
+    },
+    {
+      "id": "e_alerts_pq",
+      "from_node": "filter_high_risk",
+      "from_port": "out",
+      "to_node": "export_alerts_parquet",
+      "to_port": "in"
+    }
+  ],
+  "groups": [
+    {
+      "id": "grp_ingest_split",
+      "title": "1. INGEST \u0026 PARALLEL FAN-OUT (SPLIT)",
+      "color": "blue",
+      "x": 16,
+      "y": 115,
+      "width": 584,
+      "height": 180
+    },
+    {
+      "id": "grp_parallel_py",
+      "title": "2. CONCURRENT PYTHON SCORING (4 WORKERS)",
+      "color": "purple",
+      "x": 626,
+      "y": 115,
+      "width": 292,
+      "height": 180
+    },
+    {
+      "id": "grp_collect",
+      "title": "3. FAN-IN BARRIER (COLLECT)",
+      "color": "emerald",
+      "x": 946,
+      "y": 115,
+      "width": 272,
+      "height": 180
+    },
+    {
+      "id": "grp_publish",
+      "title": "4. GLOBAL KPIS \u0026 FRAUD ALERTS",
+      "color": "amber",
+      "x": 1246,
+      "y": 30,
+      "width": 604,
+      "height": 348
+    }
+  ],
+  "notes": [
+    {
+      "id": "note_why_split_collect",
+      "title": "Why SPLIT + COLLECT (vs. plain SQL_TRANSFORM)?",
+      "body": "1. SPLIT slices 50,000 rows into 10 x 5,000-row Arrow packets so PYTHON_SCRIPT runs custom non-SQL logic (Shannon device-hash entropy + multi-factor fraud scoring) across 4 parallel workers with bounded RAM.\n2. COLLECT is a synchronization barrier (GatherCollectAll): it waits for all 10 parallel chunks to finish and reassembles all 50,000 rows before Global KPIs \u0026 Top Alerts run ONCE.\nWithout COLLECT, downstream SQL_TRANSFORM would run 10 separate times on partial chunks!",
+      "color": "Cyan",
+      "x": 16,
+      "y": 330,
+      "width": 584,
+      "height": 140
+    },
+    {
+      "id": "note_tuning_tip",
+      "title": "Pro Tip: Tuning Parallelism",
+      "body": "Adjust {{ .params.chunk_rows }} (e.g. 2500, 5000, 10000) and max_concurrency on the Python node to match CPU cores. Because COLLECT reunites every chunk before global GROUP BY / ORDER BY, the final KPIs and alert rankings are 100% chunk-size invariant.",
+      "color": "Amber",
+      "x": 626,
+      "y": 330,
+      "width": 592,
+      "height": 115
+    }
+  ]
+}
