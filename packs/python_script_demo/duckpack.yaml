@@ -1,0 +1,20 @@
+schema_version: 1
+id: python_script_demo
+name: Python Script — Customer Loyalty Scoring Demo
+version: 1.0.0
+author: DATANOSCO
+author_handle: stephaneheckel
+license: MIT
+category: General
+tags:
+    - duckdb
+    - python
+offline_ready: true
+min_duckarrow_version: 1.0.0
+summary: 1) DuckDB aggregates 10,000 orders down to customer summaries in milliseconds.
+entrypoints:
+    - workflows/python_script_demo.etl.json
+security:
+    contains_python: true
+    contains_shell: false
+    contains_custom_plugins: false
