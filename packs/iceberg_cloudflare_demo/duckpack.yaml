@@ -1,0 +1,26 @@
+schema_version: 1
+id: iceberg_cloudflare_demo
+name: Apache Iceberg Live Certification (Cloudflare R2)
+version: 1.0.0
+author: DATANOSCO
+author_handle: stephaneheckel
+license: MIT
+category: Lakehouse
+tags:
+    - duckdb
+    - iceberg
+offline_ready: false
+min_duckarrow_version: 1.0.0
+summary: 'Live end-to-end verification of all 5 ICEBERG_WRITE lakehouse modes + ICEBERG_QUERY against Cloudflare R2 Data Catalog (zero JVM/Spark, DuckDB 2.0.1 core iceberg extension):'
+entrypoints:
+    - workflows/iceberg_cloudflare_demo.etl.json
+required_connections:
+    - id: iceberg_cloudflare
+      kind: iceberg
+      required: true
+      description: Connection "iceberg_cloudflare" (iceberg) required by this workflow.
+      setup_guide: Configure your Iceberg REST catalog (Cloudflare R2 Data Catalog, Polaris, Lakekeeper) with an env:// bearer token. See doc/APACHE_ICEBERG_GUIDE.md.
+security:
+    contains_python: false
+    contains_shell: false
+    contains_custom_plugins: false
